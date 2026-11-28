@@ -605,7 +605,7 @@ button.st:hover{background:var(--sunk)}
 
     <!-- ASK -->
     <section class="view" id="v-ask" hidden>
-      <div><h1 data-t="ask_title"></h1><p class="sub" data-t="ask_sub"></p></div>
+      <div><h1 data-t="ask_title"></h1><p class="sub" data-t="ask_sub"></p><p class="sub" data-t="chat_context_hint"></p></div>
       <div class="note" id="chat-storage-status" role="status"></div>
       <div class="thread" id="thread" role="log" aria-live="polite"></div>
       <div class="askbar">
@@ -701,6 +701,9 @@ en:{
  n_places:'{n} places',
  ask_title:'Ask the assistant',ask_sub:'Ask in your own words. Answers come only from the campus data.',ask_ph:'Ask about a room, place or route…',send:'Send',
  chat_storage_info:'Your chat history is saved in this browser on this device.',chat_storage_error:'Chat history could not be saved or read. New messages may be lost when you reload.',
+ chat_context_hint:'Try “Where is D101?” followed by “Which floor is it on?”',
+ ctx_missing:'First tell me which room or place you mean.',ctx_floor:'{p} is on the {f} in {b}.',ctx_block:'{p} is in {b}.',ctx_where:'{p}: {where}.',
+ ctx_floor_block:'This is a whole block. Choose a room or place to check its floor.',ctx_unknown_start:'I couldn’t find the starting place “{p}”. Try a room code or a known place.',ctx_unknown_end:'I couldn’t find the destination “{p}”. Try a room code or a known place.',
  ex:['Where is A2?','From D101 to the library','Coffee near F201','Where can I study?'],
  bot_hello:'Hi! I can find rooms, services and routes on campus. Type a room code or ask a question.',
  bot_found:'Here’s what I found:',bot_one:'Here it is:',
@@ -762,6 +765,9 @@ ru:{
  n_places:'Мест: {n}',
  ask_title:'Спросите ассистента',ask_sub:'Пишите своими словами. Ответы берутся только из данных кампуса.',ask_ph:'Спросите про аудиторию, место или маршрут…',send:'Отправить',
  chat_storage_info:'История чата сохраняется в этом браузере на этом устройстве.',chat_storage_error:'Не удалось сохранить или прочитать историю чата. Новые сообщения могут исчезнуть при обновлении страницы.',
+ chat_context_hint:'Попробуйте: «Где D101?», затем «На каком этаже?»',
+ ctx_missing:'Сначала напишите, какую аудиторию или место вы имеете в виду.',ctx_floor:'{p}: {b}, {f}.',ctx_block:'{p}: {b}.',ctx_where:'{p}: {where}.',
+ ctx_floor_block:'Это целый блок. Выберите аудиторию или место, чтобы узнать этаж.',ctx_unknown_start:'Не удалось найти начальную точку «{p}». Попробуйте код аудитории или известное место.',ctx_unknown_end:'Не удалось найти место назначения «{p}». Попробуйте код аудитории или известное место.',
  ex:['Где A2?','Из D101 в библиотеку','Кофе рядом с F201','Где можно позаниматься?'],
  bot_hello:'Привет! Я найду аудитории, сервисы и маршруты по кампусу. Напишите код аудитории или задайте вопрос.',
  bot_found:'Вот что нашлось:',bot_one:'Вот оно:',
@@ -823,6 +829,9 @@ kk:{
  n_places:'Орындар: {n}',
  ask_title:'Көмекшіден сұраңыз',ask_sub:'Өз сөзіңізбен жазыңыз. Жауаптар тек кампус деректерінен алынады.',ask_ph:'Аудитория, орын немесе бағыт туралы сұраңыз…',send:'Жіберу',
  chat_storage_info:'Чат тарихы осы құрылғыдағы браузерде сақталады.',chat_storage_error:'Чат тарихын сақтау немесе оқу мүмкін болмады. Бетті жаңартқанда жаңа хабарламалар жоғалуы мүмкін.',
+ chat_context_hint:'Мысалы: «D101 қайда?», одан кейін «Қай қабатта?» деп сұраңыз.',
+ ctx_missing:'Алдымен қай аудиторияны немесе орынды меңзегеніңізді жазыңыз.',ctx_floor:'{p}: {b}, {f}.',ctx_block:'{p}: {b}.',ctx_where:'{p}: {where}.',
+ ctx_floor_block:'Бұл — тұтас блок. Қабатын білу үшін аудиторияны немесе орынды таңдаңыз.',ctx_unknown_start:'«{p}» бастау орны табылмады. Аудитория кодын немесе белгілі орынды жазыңыз.',ctx_unknown_end:'«{p}» баратын орын табылмады. Аудитория кодын немесе белгілі орынды жазыңыз.',
  ex:['A2 қайда?','D101-ден кітапханаға','F201 жанында кофе','Қай жерде оқуға болады?'],
  bot_hello:'Сәлем! Мен кампустағы аудиторияларды, қызметтерді және бағыттарды табамын. Аудитория кодын жазыңыз немесе сұрақ қойыңыз.',
  bot_found:'Міне, табылғандар:',bot_one:'Міне:',
@@ -912,7 +921,7 @@ const CATS=['all','rooms','halls','food','study','health','services','sport'];
 /* =========================================================
    3. STATE + helpers
    ========================================================= */
-const S={lang:'en',tab:'search',view:'search',floor:1,sel:null,selBlock:null,route:{from:null,to:null},routeRes:null,here:null,recent:[],favorites:[],favStorageError:false,cachedRoutes:[],routeStorageError:false,cat:'all',chatHistory:[],chatStorageError:false};
+const S={lang:'en',tab:'search',view:'search',floor:1,sel:null,selBlock:null,route:{from:null,to:null},routeRes:null,here:null,recent:[],favorites:[],favStorageError:false,cachedRoutes:[],routeStorageError:false,cat:'all',chatHistory:[],chatStorageError:false,chatFocus:null};
 const store={get(k,d){try{const v=localStorage.getItem('sdunav.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('sdunav.'+k,JSON.stringify(v));return true}catch(e){return false}}};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1553,10 +1562,110 @@ const CATMATCH={coffee:l=>l.type==='cafe',food:l=>l.type==='canteen'||l.type==='
 function rank(from,cat){return LOC.filter(CATMATCH[cat]).map(l=>({l,h:hops(from.b,l.b),fl:from.b===l.b?Math.abs((from.f||1)-l.f):Math.abs((from.f||1)-1)+Math.abs(l.f-1)})).sort((a,b)=>a.h-b.h||a.fl-b.fl||(b.l.key||0)-(a.l.key||0))}
 function hopsLabel(h){return h===0?t('hops0'):h===1?t('hops1'):t('hopsn',{n:h})}
 function resolveLoose(s){s=s.replace(/^(the|a)\s+/i,'').replace(/[?.!]+$/,'').trim();return resolve(s)}
+function knownChatPlace(id){return typeof id==='string'&&Object.prototype.hasOwnProperty.call(BYID,id)?BYID[id]:null}
+// Only treat a named place as a reference when it can be identified uniquely.
+function mentionedChatPlaces(text,places){
+ const q=norm(text),words=q.split(' ').filter(Boolean);
+ const codes=words.filter(w=>/^[a-z]\d{1,4}$/.test(w));
+ if(codes.length)return places.filter(l=>codes.some(w=>w===(l.code||'').toLowerCase()||w===(l.alt||'').toLowerCase()));
+ const phrases=places.filter(l=>l.n&&Object.values(l.n).some(name=>{const n=norm(name);return n.length>=4&&(' '+q+' ').includes(' '+n+' ')}));
+ if(phrases.length)return phrases;
+ const ignored=new Set(['campus','block','building','floor','where','which','there','what','about','near','here','this','that','place','room','блок','корпус','этаж','место','куда','туда','рядом','қабат','ғимарат','блогы','қайда','қалай','жерге','жанында']);
+ const isIgnored=w=>[...ignored].some(term=>w.startsWith(term));
+ const meaningful=words.filter(w=>w.length>=4&&!isIgnored(w));
+ const matches=(a,b)=>{
+   if(a===b||a.startsWith(b)||b.startsWith(a))return true;
+   if(!/[а-яәіңғүұқөһі]/u.test(a+b))return false;
+   let i=0;while(i<a.length&&i<b.length&&a[i]===b[i])i++;
+   return i>=4&&i>=Math.min(a.length,b.length)-1;
+ };
+ return places.filter(l=>l.n&&Object.values(l.n).some(name=>norm(name).split(' ').some(part=>part.length>=4&&!isIgnored(part)&&meaningful.some(word=>matches(word,part)))));
+}
+function chatStartPlace(fragment){
+ const q=norm(fragment),codes=q.split(' ').filter(w=>/^[a-z]\d{1,4}$/.test(w));
+ if(codes.length){const hits=mentionedChatPlaces(fragment,LOC);return hits.length===1?hits[0]:null}
+ const hits=mentionedChatPlaces(fragment,LOC);if(hits.length===1)return hits[0];
+ const results=search(fragment,2);return results.length===1?results[0]:null;
+}
+function chatOrigin(raw,q){
+ let m=raw.match(/\bfrom\s+(.+?)(?:\s+(?:to|towards?)\s+(?:it|there|that\s+(?:place|room))\b|[?!.]|$)/i)
+   ||raw.match(/(?:^|\s)из\s+(.+?)(?:[?!.]|$)/i);
+ if(!m){const k=q.match(/(?:^|\s)([a-i]\d{1,3})\s*(?:дан|ден|тан|тен|нан|нен)(?:\s|$)/);if(k)m=[k[0],k[1]]}
+ return m?m[1].trim():null;
+}
+function namedChatBlock(text){
+ const q=norm(text),m=q.match(/(?:^|\s)(?:block|блок|корпус)\s+([a-iа-яі])(?:\s|$)/u)||q.match(/(?:^|\s)([a-i])\s+блог(?:ы|ында|ыма)?(?:\s|$)/u);
+ return m?'blk-'+(CYR[m[1]]||m[1]).toUpperCase():null;
+}
+// Resolve a follow-up only for supported, recognizable references and intents.
+function contextualAnswer(raw){
+ const q=norm(raw),focus=knownChatPlace(S.chatFocus);
+ const ref=/(^|\s)(?:it|its|there|that|this|them|туда|там|оттуда|это|этого|этот|него|нему|ней|ол|оның|оған|одан|онда|сол|сонда|осы)(?=\s|$)/u.test(q);
+ const floor=/(?:\bfloor\b|\blevel\b|этаж|қабат)/u.test(q);
+ const block=/(?:\bbuilding\b|\bblock\b|блок|корпус|ғимарат)/u.test(q);
+ const routeIntent=/(?:\b(?:route|directions?|navigate|walk|get|go|reach|way)\b|маршрут|пройти|дойти|добраться|попасть|направлен|бағыт|қалай.*(?:бар|жет|жүр)|бару жолы)/u.test(q);
+ const near=/(?:\bnearby\b|\bnear\b|рядом|поблизости|возле|жанында|маңында|қасында)/u.test(q);
+ let sourceRef=raw.match(/\bfrom\s+(?:there|it|that\s+place|this\s+place)\s+to\s+(.+?)[?!.]*$/i)||raw.match(/(?:оттуда|от\s+него|от\s+неё|от\s+нее)\s+(?:до|в|во|к|на)\s+(.+?)[?!.]*$/i);
+ if(!sourceRef){const k=q.match(/(?:^|\s)(?:одан|сол жерден|осы жерден)\s+([a-i]\d{1,3})(?:\s|$)/u);if(k)sourceRef=[k[0],k[1]]}
+ if(sourceRef){
+   if(!focus)return {text:t('ctx_missing'),focusId:null};
+   const destination=chatStartPlace(sourceRef[1]);if(!destination)return {text:t('ctx_unknown_end',{p:sourceRef[1]}),focusId:focus.id};
+   const answer=routeAnswer(focus,destination,false);answer.focusId=destination.id;return answer;
+ }
+ const origin=chatOrigin(raw,q),fromOnly=!!origin&&((/^from\s/u.test(q)&&!/\s+to(?:ward|wards)?\s/u.test(q))||(/^из\s/u.test(q)&&!/\s+(?:в|во|до|к|на)\s/u.test(q))||/^[a-i]\d{1,3}\s*(?:дан|ден|тан|тен|нан|нен)$/u.test(q));
+ const mentioned=mentionedChatPlaces(raw,LOC),codeWords=q.split(' ').filter(w=>/^[a-z]\d{1,4}$/.test(w));
+ const explicitBlock=namedChatBlock(raw);
+ const differentPlace=!!explicitBlock&&(!focus||focus.id!==explicitBlock)||mentioned.some(l=>!focus||l.id!==focus.id)||codeWords.some(code=>!focus||code!==(focus.code||'').toLowerCase()&&code!==(focus.alt||'').toLowerCase());
+ const cat=catOf(q);
+ const differentAnchor=cat&&(mentioned.some(l=>!CATMATCH[cat](l)&&(!focus||l.id!==focus.id))||codeWords.some(code=>!focus||code!==(focus.code||'').toLowerCase()&&code!==(focus.alt||'').toLowerCase()));
+ if(near&&cat&&(ref||/\bnearby\b|поблизости|жанында|маңында|қасында/u.test(q))&&!differentAnchor){
+   if(!focus){
+     if(/(?:\bnear\s+(?:it|there|that|this)\b|рядом\s+с\s+(?:ним|ней)|оның\s+(?:жанында|маңында|қасында))/u.test(q))return {text:t('ctx_missing'),focusId:null};
+     return null;
+   }
+   const results=rank(focus,cat).slice(0,4);
+   return {text:t('bot_near',{p:shortName(focus)}),content:{kind:'places',items:results.map(x=>placeSnapshot(x.l,whereOf(x.l)+' · '+hopsLabel(x.h)))},focusId:null};
+ }
+ const implicitRoute=routeIntent&&!differentPlace&&/(?:\broute\b|\bdirections?\b|маршрут|бағыт)/u.test(q);
+ if((routeIntent&&ref||fromOnly||origin&&ref||implicitRoute)&&(!differentPlace||!!origin)){
+   if(!focus)return {text:t('ctx_missing'),focusId:null};
+   const start=origin?chatStartPlace(origin):S.here&&knownChatPlace(S.here)&&S.here!==focus.id?BYID[S.here]:BYID['c-entrance'];
+   if(!start)return {text:t('ctx_unknown_start',{p:origin}),focusId:focus.id};
+   const answer=routeAnswer(start,focus,start.id==='c-entrance');answer.focusId=focus.id;return answer;
+ }
+ if((floor||block)&&!differentPlace&&(!cat||ref)){
+   if(!focus)return {text:t('ctx_missing'),focusId:null};
+   if(floor&&focus.type==='block')return {text:t('ctx_floor_block'),focusId:focus.id};
+   const text=floor?t('ctx_floor',{p:shortName(focus),f:floorName(focus.f),b:blockName(focus.b)}):t('ctx_block',{p:shortName(focus),b:blockName(focus.b)});
+   return {text,focusId:focus.id};
+ }
+ if(ref&&!differentPlace&&/(?:\bwhere\b|\bshow\b|\bfind\b|где|покажи|найти|қайда|көрсет)/u.test(q)){
+   if(!focus)return {text:t('ctx_missing'),focusId:null};
+   return {text:t('ctx_where',{p:shortName(focus),where:focus.type==='block'?blockName(focus.b):whereOf(focus)}),content:{kind:'places',items:[placeSnapshot(focus)]},focusId:focus.id};
+ }
+ return null;
+}
+function chatFocusFromAnswer(raw,answer){
+ if(Object.prototype.hasOwnProperty.call(answer,'focusId'))return knownChatPlace(answer.focusId)?answer.focusId:null;
+ const c=answer.content;if(!c)return null;
+ if(c.kind==='route')return knownChatPlace(c.to)?c.to:null;
+ if(c.kind!=='places'||!Array.isArray(c.items))return null;
+ const places=c.items.map(x=>x&&knownChatPlace(x.id)).filter(Boolean),mentions=mentionedChatPlaces(raw,places);
+ const blockId=namedChatBlock(raw);if(blockId&&places.some(l=>l.id===blockId))return blockId;
+ if(mentions.length===1)return mentions[0].id;
+ if(norm(raw).split(' ').some(w=>/^[a-z]\d{1,4}$/.test(w)))return null;
+ return places.length===1?places[0].id:null;
+}
+function chatFocusFromHistory(turns){
+ const last=turns[turns.length-1];if(!last)return null;
+ if(Object.prototype.hasOwnProperty.call(last,'contextLocation'))return knownChatPlace(last.contextLocation)?last.contextLocation:null;
+ return chatFocusFromAnswer(last.question,{content:last.content});
+}
 function ruleAnswer(raw){
  const q=norm(raw);if(!q)return null;
  if(/^(hi|hello|hey|help|привет|здравствуй|здравствуйте|помощь|помоги|сәлем|салем|сәлеметсіз бе|көмек)( |$)/.test(q))return {text:t('bot_hello')};
  if(/print|печат|принтер|басып шығар/.test(q))return {text:t('bot_print')};
+ const followUp=contextualAnswer(raw);if(followUp)return followUp;
  // explicit "from A to B"
  let m=raw.match(/from\s+(.+?)\s+to\s+(.+?)[?.!]*$/i)||raw.match(/(?:^|\s)из\s+(.+?)\s+(?:в|во|до|к|на)\s+(.+?)[?.!]*$/i)||raw.match(/^(.+?)\s*(?:→|->)\s*(.+?)[?.!]*$/)
    ||raw.match(/^(\S+?)[\s-]*(?:дан|ден|тан|тен|нан|нен)\s+(.+?)(?:\s+(?:қалай|дейін|бару|жету).*)?[?.!]*$/i);
@@ -1581,7 +1690,7 @@ function ruleAnswer(raw){
 }
 function routeAnswer(a,b,fromEntrance){
  const R=route(a,b);S.here=a.id;
- if(R.same)return {text:t('same')};
+ if(R.same)return {text:t('same'),focusId:b.id};
  rememberRoute(R,null);
  return {text:t('bot_route',{a:shortName(a),b:shortName(b)}),content:{kind:'route',from:a.id,to:b.id,path:R.path.slice(),steps:R.steps.slice(),ef:R.ef,target:b.code||nameOf(b),isBlock:b.type==='block',entranceNote:fromEntrance?t('bot_from_entrance'):''}};
 }
@@ -1637,9 +1746,10 @@ function saveChatHistory(){
 function ask(text){
  text=text.trim();if(!text)return;
  let a;try{a=AssistantProvider.answer(text)}catch(e){a=null}if(!a||typeof a.text!=='string')a={text:t('bot_none')};
- const now=Date.now(),turn={id:now.toString(36)+'-'+Math.random().toString(36).slice(2),createdAt:now,question:text,answer:a.text,content:validChatContent(a.content)?a.content:null};
+ S.chatFocus=chatFocusFromAnswer(text,a);
+ const now=Date.now(),turn={id:now.toString(36)+'-'+Math.random().toString(36).slice(2),createdAt:now,question:text,answer:a.text,content:validChatContent(a.content)?a.content:null,contextLocation:S.chatFocus};
  S.chatHistory.push(turn);$('#askex').hidden=true;appendChatTurn(turn,true);
- if(saveChatHistory())renderChatHistory(true);else renderChatStatus();
+ if(saveChatHistory()){S.chatFocus=chatFocusFromHistory(S.chatHistory);renderChatHistory(true)}else renderChatStatus();
 }
 function renderAskEx(){$('#askex').innerHTML=t('ex').map(x=>`<button class="chip" data-act="askex">${esc(x)}</button>`).join('');renderChatHistory(false)}
 $('#askform').addEventListener('submit',e=>{e.preventDefault();const i=$('#askq');ask(i.value);i.value='';i.focus()});
@@ -1739,7 +1849,7 @@ window.addEventListener('storage',e=>{
  if(e.key==='sdunav.favorites'||e.key===null){S.favorites=favoriteIds(store.get('favorites',[]));S.favStorageError=false;syncFavoriteButtons();renderFavorites()}
  if(e.key==='sdunav.'+ROUTE_CACHE_KEY||e.key===null){S.cachedRoutes=readCachedRoutes(store.get(ROUTE_CACHE_KEY,[]));S.routeStorageError=false;renderCachedRoutes()}
  if((e.key===CHAT_HISTORY_KEY||e.key===null)&&!S.chatStorageError){
-   try{S.chatHistory=chatTurns(storedChatHistory());renderChatHistory(false)}catch(err){S.chatStorageError=true;renderChatStatus()}
+   try{S.chatHistory=chatTurns(storedChatHistory());S.chatFocus=chatFocusFromHistory(S.chatHistory);renderChatHistory(false)}catch(err){S.chatStorageError=true;renderChatStatus()}
  }
 });
 
@@ -1751,6 +1861,7 @@ S.recent=store.get('recent',[]);
 S.favorites=favoriteIds(store.get('favorites',[]));
 S.cachedRoutes=readCachedRoutes(store.get(ROUTE_CACHE_KEY,[]));
 try{S.chatHistory=chatTurns(storedChatHistory())}catch(e){S.chatStorageError=true}
+S.chatFocus=chatFocusFromHistory(S.chatHistory);
 themeIcon();setView('search');renderAll();setupOffline();
 if(matchMedia('(prefers-reduced-motion: reduce)').matches)$('#mapwrap').classList.remove('map-opening');
 else setTimeout(()=>$('#mapwrap').classList.remove('map-opening'),1750);
