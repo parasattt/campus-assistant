@@ -1,0 +1,358 @@
+import type { Campus, Place } from "@sdu/shared";
+import type { Block, Point, PlaceContext } from "../state/types";
+type ViewBox = { x: number; y: number; w: number; h: number };
+export function createMap({
+  S,
+  $,
+  $$,
+  t,
+  esc,
+  col,
+  ORDER,
+  ANCH,
+  FAC,
+  BARREL,
+  LOC,
+  BYID,
+  WING,
+  blockName,
+  floorName,
+  nameOf,
+  isPhone,
+}: Pick<
+  PlaceContext,
+  | "S"
+  | "$"
+  | "$$"
+  | "t"
+  | "esc"
+  | "col"
+  | "ORDER"
+  | "FAC"
+  | "LOC"
+  | "BYID"
+  | "blockName"
+  | "floorName"
+  | "nameOf"
+  | "isPhone"
+> & {
+  ANCH: Campus["anchors"];
+  WING: Campus["wings"];
+  BARREL: Campus["barrels"];
+}) {
+  const svg = $<SVGSVGElement>("#map");
+  const VB0 = { x: 30, y: -6, w: 470, h: 980 };
+  let vb = { ...VB0 };
+  function setVB() {
+    svg.setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+  }
+  const BANDS: Partial<Record<Block, Point>> = {
+    H: [60, 152],
+    G: [204, 296],
+    F: [346, 438],
+    E: [488, 580],
+    D: [630, 722],
+  };
+  function shapes(b: Block) {
+    switch (b) {
+      case "H":
+        return `<path class="bk" d="M300 22h-20v54h20z"/><path class="bk" d="M178 80 300 72v30L178 106z"/><path class="bk" d="M178 114h122v32H178z"/>
+   <path class="bk soft" d="M352 30h26l50 64-10 54h-58l-8-48z"/><g class="cell"><path d="M198 80v26M218 79v27M238 77v28M258 76v28M278 74v29M198 114v32M218 114v32M238 114v32M258 114v32M278 114v32"/></g>`;
+      case "G":
+        return `<path class="bk" d="M180 228 300 214v26l-120 8z"/><path class="bk" d="M180 258h120v31H180z"/><g class="cell"><path d="M200 226v21M220 224v22M240 222v22M260 220v22M280 217v22M200 258v31M220 258v31M240 258v31M260 258v31M280 258v31"/></g>`;
+      case "F":
+        return `<path class="bk" d="M180 370 300 355v26l-120 8z"/><path class="bk" d="M180 400h120v31H180z"/><g class="cell"><path d="M200 368v21M220 365v22M240 363v22M260 360v22M280 358v22M200 400v31M220 400v31M240 400v31M260 400v31M280 400v31"/></g>`;
+      case "E":
+        return `<path class="bk" d="M180 512 300 497v26l-120 8z"/><path class="bk" d="M180 543h120v31H180z"/><g class="cell"><path d="M200 510v21M220 507v22M240 505v22M260 502v22M280 500v22M200 543v31M220 543v31M240 543v31M260 543v31M280 543v31"/></g>`;
+      case "D":
+        return `<path class="bk" d="M180 655 300 640v26l-120 8z"/><path class="bk" d="M180 686h120v31H180z"/><g class="cell"><path d="M200 653v21M220 650v22M240 648v22M260 645v22M280 643v22M200 686v31M220 686v31M240 686v31M260 686v31M280 686v31"/></g>`;
+      case "C":
+        return `<path class="bk soft" d="M292 748h88l44 64-40 46-92-28z"/><path class="bk" d="M384 770l14-8 30 40-14 10z"/>`;
+      case "A":
+        return `<path class="bk" d="M90 786h20v-6h32v6h20v126H90z"/><path class="bk soft" d="M90 912h72v62H90z"/>`;
+      case "B":
+        return `<path class="bk soft" d="M166 800h126l26 60-4 50-20 30-62 14-66-6z"/><path class="bk" d="M204 804h46v13h-46zM208 826h66v12h-66z"/>`;
+      case "I":
+        return `<path class="bk soft" d="M300 -10h34v8h-34z"/>`;
+    }
+    return "";
+  }
+  function drawMap() {
+    const sel = S.sel ? BYID[S.sel] : null;
+    const selB = S.selBlock || (sel ? sel.b : null);
+    let s = "";
+    for (const [key, [y0, y1]] of Object.entries(BANDS)) {
+      const b = key as Block;
+      s += `<rect class="band" x="-40" y="${y0}" width="620" height="${y1 - y0}" style="fill:${col(b)}"/>`;
+    }
+    s += `<path class="band" d="M340 740 L580 740 L580 990 L470 990 Z" style="fill:${col("C")}"/><path class="band" d="M60 930 H330 L440 990 H60Z" style="fill:${col("B")}"/>`;
+    // corridor floor
+    s += `<g><path class="floorpoly" d="M298 18h36v130l-4 10v300l42 14 18 50 8 80 7 100-10 45-40 10 -30-15z"/><path class="floorpoly" d="M334 18h18l8 82v58h-26z"/><path class="floorpoly" d="M290 742h96l42 70-44 50-90-30z"/><path class="floorpoly" d="M164 790h128l30 68-6 56-24 30-62 14-66-8z"/><path class="floorpoly" d="M334 150h18l40 40 30 60 -10 50-78 8z"/></g>`;
+    // other building shapes (not in dataset)
+    s += `<path d="M342 222l30-24 50 50-30 27z" fill="var(--bldg)" opacity=".7"/><path d="M355 280l13-12 32 24-17 18z" fill="var(--barrel)" opacity=".55"/>`;
+    s += `<path d="M328 320h104v30l-22 30v67h-82z" fill="var(--canteen)"/><path d="M328 452h70v66h-70z" fill="var(--canteen-2)"/>`;
+    s += `<path d="M279 165h20v47h-20z" fill="var(--pink)"/><path d="M279 590h25v47h-25z" fill="var(--bC)" opacity=".9"/>`;
+    // A one-time visual trace of the central C→H hallway (decorative, not routing geometry).
+    s += `<path class="campus-spine-line" d="M347 800 L334 735 L320 615 L318 460 L323 310 L325 155 L326 62"/>`;
+    // blocks
+    for (const b of ORDER) {
+      s += `<g class="blk${selB === b ? " sel" : ""}" data-act="block" data-b="${b}" style="--c:${col(b)};--map-index:${ORDER.indexOf(b)}" tabindex="0" role="button" aria-label="${esc(blockName(b))}">${shapes(b)}</g>`;
+    }
+    // barrels with letters
+    const bl: Record<string, string> = { 1: "A", 2: "B", 3: "C", 4: "D" };
+    for (const k in BARREL) {
+      const [x, y] = BARREL[k];
+      const r = k === "2" ? 20 : k === "4" ? 22 : 26;
+      s += `<circle class="barrel" cx="${x}" cy="${y}" r="${r}" data-act="barrel" data-n="${k}" role="button" tabindex="0" aria-label="${esc(t("t_lecture_hall"))} ${bl[k]}1 / ${bl[k]}2"/><text class="barrel-t" x="${x}" y="${y}">${bl[k]}</text>`;
+    }
+    // Wi-Fi rings
+    s += `<g opacity=".8"><circle cx="342" cy="825" r="22" fill="none" stroke="#5A55C9" stroke-width="3"/><circle cx="342" cy="825" r="15" fill="none" stroke="#5A55C9" stroke-width="3"/></g>`;
+    // badges + side labels
+    const lbl = (b: Block, y: number) => {
+      const f = FAC[b];
+      const lines = f ? f.lbl[S.lang] : [];
+      return `<text class="lbl" x="170" y="${y - 10}"><tspan class="big" x="170">${esc(blockName(b))}</tspan>${lines.map((ln, i) => `<tspan class="small" x="170" dy="${i ? 12 : 15}">${esc(ln)}</tspan>`).join("")}</text>`;
+    };
+    for (const b of ["H", "G", "F", "E", "D"] as const) {
+      const [top, bottom] = BANDS[b]!;
+      s += lbl(b, (top + bottom) / 2);
+    }
+    const badge = (b: Block, x: number, y: number) =>
+      `<g class="badge" style="--c:${col(b)}" data-act="block" data-b="${b}"><circle cx="${x}" cy="${y}" r="12"/><text x="${x}" y="${y + 0.5}">${b}</text></g>`;
+    s +=
+      badge("C", 448, 792) +
+      badge("A", 126, 770) +
+      badge("B", 212, 950) +
+      badge("I", 316, -2);
+    // WC markers from the map (decorative, not in dataset)
+    [
+      [289, 203],
+      [289, 300],
+      [289, 345],
+      [289, 437],
+      [289, 488],
+      [289, 580],
+      [289, 628],
+      [289, 722],
+    ].forEach(([x, y]) => {
+      s += `<text class="wc" x="${x}" y="${y}">WC</text>`;
+    });
+    // POIs with verified map positions
+    for (const l of LOC) {
+      if (!l.pos || l.type === "lecture_hall") continue;
+      const [x, y] = l.pos;
+      const c =
+        l.cat === "health"
+          ? "var(--pink)"
+          : l.cat === "study" && l.type === "library"
+            ? "var(--lib)"
+            : l.type === "venue"
+              ? "var(--bA)"
+              : l.type === "sport"
+                ? "var(--barrel)"
+                : "var(--bC)";
+      s += `<g class="poi" data-act="poi" data-id="${l.id}" role="button" tabindex="0" aria-label="${esc(nameOf(l))}" transform="translate(${x} ${y})"><circle r="10" fill="${c}"/><use href="#i-${l.icon}" x="-6.5" y="-6.5" width="13" height="13" style="color:#fff"/></g>`;
+    }
+    // route
+    if (S.routeRes && !S.routeRes.same && S.showRoute) {
+      const R = S.routeRes;
+      const pts: Point[] = [];
+      const fp = ptOf(R.from);
+      pts.push(fp);
+      R.path.forEach((b, i) => {
+        if (i === 0) return;
+        if (i === R.path.length - 1 && R.to.pos) return;
+        pts.push(ANCH[b]);
+      });
+      const tp = ptOf(R.to);
+      if (tp) pts.push(tp);
+      const d =
+        "M" +
+        pts
+          .filter(Boolean)
+          .map((p) => p.join(" "))
+          .join(" L");
+      let len = 0;
+      for (let i = 1; i < pts.length; i++)
+        len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+      s += `<path class="route-casing" d="${d}"/><path class="route-line draw${R.to.b === "I" ? " " : ""}" style="--len:${Math.ceil(len) + 2}" d="${d}"/><path class="route-flow" d="${d}"/>`;
+      s += `<circle cx="${fp[0]}" cy="${fp[1]}" r="8" fill="var(--surface)" stroke="var(--ink)" stroke-width="4"/>`;
+      if (tp) s += pinSVG(tp);
+    } else if (sel) {
+      const p = ptOf(sel);
+      if (p) s += pinSVG(p);
+    }
+    svg.innerHTML = s;
+    svg.classList.toggle("dim", !!selB);
+    svg.classList.toggle("floor2", S.floor !== 1);
+    $$("#floorseg button").forEach((b) =>
+      b.setAttribute("aria-pressed", String(Number(b.dataset.f) === S.floor)),
+    );
+    const fn = $("#floornote");
+    fn.hidden = S.floor === 1;
+    fn.textContent = t("floor_note", { f: floorName(S.floor) });
+    setVB();
+  }
+  function ptOf(l: Place): Point {
+    return l.pos ?? (l.type === "classroom" ? WING[l.b] : null) ?? ANCH[l.b];
+  }
+  function pinSVG([x, y]: Point) {
+    return `<circle class="pulse" cx="${x}" cy="${y}" r="16"/><g transform="translate(${x} ${y})"><path d="M0 0c-2-6-11-11-11-20a11 11 0 0 1 22 0c0 9-9 14-11 20z" fill="var(--route)" stroke="var(--surface)" stroke-width="2.5"/><circle cy="-20" r="4.2" fill="var(--surface)"/></g>`;
+  }
+
+  /* pan / zoom */
+  let anim = 0;
+  function animateTo(t2: ViewBox) {
+    cancelAnimationFrame(anim);
+    const from = { ...vb },
+      dur = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 420,
+      t0 = performance.now();
+    const step = (now: number) => {
+      const k = dur ? Math.min(1, (now - t0) / dur) : 1,
+        e = 1 - Math.pow(1 - k, 3);
+      for (const p of ["x", "y", "w", "h"] as const)
+        vb[p] = from[p] + (t2[p] - from[p]) * e;
+      setVB();
+      if (k < 1) anim = requestAnimationFrame(step);
+    };
+    anim = requestAnimationFrame(step);
+  }
+  function sheetOffset(h: number) {
+    const sh = $("#sheet");
+    if (!isPhone() || sh.hidden) return 0;
+    return sh.classList.contains("collapsed") ? h * 0.06 : h * 0.22;
+  }
+  function focusAt(x: number, y: number, w: number) {
+    const h = (w * VB0.h) / VB0.w;
+    const sheetOff = sheetOffset(h);
+    animateTo({ x: x - w / 2, y: y - h / 2 + sheetOff, w, h });
+  }
+  function fitPts(pts: Point[]) {
+    let x0 = 1e9,
+      y0 = 1e9,
+      x1 = -1e9,
+      y1 = -1e9;
+    pts.forEach(([x, y]) => {
+      x0 = Math.min(x0, x);
+      y0 = Math.min(y0, y);
+      x1 = Math.max(x1, x);
+      y1 = Math.max(y1, y);
+    });
+    const r = svg.getBoundingClientRect();
+    const asp = r.width && r.height ? r.width / r.height : VB0.w / VB0.h;
+    let w = Math.max(x1 - x0 + 140, 340),
+      h = Math.max(y1 - y0 + 160, 420);
+    if (w / h < asp) w = h * asp;
+    else h = w / asp;
+    const off = sheetOffset(h);
+    animateTo({
+      x: (x0 + x1) / 2 - w / 2,
+      y: (y0 + y1) / 2 - h / 2 + off,
+      w,
+      h,
+    });
+  }
+  function zoom(f: number, cx?: number, cy?: number) {
+    const nw = Math.min(1400, Math.max(110, vb.w * f));
+    const k = nw / vb.w;
+    if (cx == null) {
+      cx = vb.x + vb.w / 2;
+      cy = vb.y + vb.h / 2;
+    }
+    vb = {
+      x: cx - (cx - vb.x) * k,
+      y: (cy ?? 0) - ((cy ?? 0) - vb.y) * k,
+      w: nw,
+      h: vb.h * k,
+    };
+    setVB();
+  }
+  function toSvg(e: Pick<MouseEvent, "clientX" | "clientY">) {
+    const p = svg.createSVGPoint();
+    p.x = e.clientX;
+    p.y = e.clientY;
+    const m = svg.getScreenCTM();
+    return m ? p.matrixTransform(m.inverse()) : { x: 0, y: 0 };
+  }
+  svg.addEventListener(
+    "wheel",
+    (e) => {
+      e.preventDefault();
+      const p = toSvg(e);
+      zoom(Math.exp(e.deltaY * 0.0015), p.x, p.y);
+    },
+    { passive: false },
+  );
+  const ptrs = new Map<number, { x: number; y: number }>();
+  let moved = 0;
+  let pinch0: { d: number; w: number } | null = null;
+  svg.addEventListener("pointerdown", (e) => {
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    moved = 0;
+    if (ptrs.size === 2) {
+      const [a, b] = [...ptrs.values()];
+      pinch0 = { d: Math.hypot(a.x - b.x, a.y - b.y), w: vb.w };
+    }
+  });
+  svg.addEventListener("pointermove", (e) => {
+    const prev = ptrs.get(e.pointerId);
+    if (!prev) return;
+    const m = svg.getScreenCTM();
+    if (!m) return;
+    if (ptrs.size === 1) {
+      const dx = e.clientX - prev.x,
+        dy = e.clientY - prev.y;
+      moved += Math.abs(dx) + Math.abs(dy);
+      if (moved > 4) {
+        svg.classList.add("drag");
+        if (!svg.hasPointerCapture(e.pointerId))
+          svg.setPointerCapture(e.pointerId);
+      }
+      vb.x -= dx / m.a;
+      vb.y -= dy / m.d;
+      setVB();
+    }
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ptrs.size === 2 && pinch0) {
+      moved = 99;
+      const [a, b] = [...ptrs.values()];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      const c = toSvg({ clientX: (a.x + b.x) / 2, clientY: (a.y + b.y) / 2 });
+      zoom((pinch0.w * pinch0.d) / d / vb.w, c.x, c.y);
+    }
+  });
+  const up = (e: PointerEvent) => {
+    ptrs.delete(e.pointerId);
+    if (ptrs.size < 2) pinch0 = null;
+    svg.classList.remove("drag");
+  };
+  svg.addEventListener("pointerup", up);
+  svg.addEventListener("pointercancel", up);
+  svg.addEventListener(
+    "click",
+    (e) => {
+      if (moved > 6) {
+        e.stopPropagation();
+        e.preventDefault();
+      }
+    },
+    true,
+  );
+  svg.addEventListener("keydown", (e) => {
+    const action =
+      e.target instanceof Element ? e.target.closest("[data-act]") : null;
+    if ((e.key === "Enter" || e.key === " ") && action) {
+      e.preventDefault();
+      action.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    }
+  });
+  return {
+    drawMap,
+    setVB,
+    ptOf,
+    zoom,
+    focusAt,
+    fitPts,
+    reset: () => animateTo({ ...VB0 }),
+  };
+}

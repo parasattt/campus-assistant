@@ -1,0 +1,1257 @@
+{
+  "places": [
+    {
+      "id": "blk-I",
+      "b": "I",
+      "f": 1,
+      "type": "block",
+      "cat": "block"
+    },
+    {
+      "id": "blk-H",
+      "b": "H",
+      "f": 1,
+      "type": "block",
+      "cat": "block"
+    },
+    {
+      "id": "blk-G",
+      "b": "G",
+      "f": 1,
+      "type": "block",
+      "cat": "block"
+    },
+    {
+      "id": "blk-F",
+      "b": "F",
+      "f": 1,
+      "type": "block",
+      "cat": "block"
+    },
+    {
+      "id": "blk-E",
+      "b": "E",
+      "f": 1,
+      "type": "block",
+      "cat": "block"
+    },
+    {
+      "id": "blk-D",
+      "b": "D",
+      "f": 1,
+      "type": "block",
+      "cat": "block"
+    },
+    {
+      "id": "blk-C",
+      "b": "C",
+      "f": 1,
+      "type": "block",
+      "cat": "block"
+    },
+    {
+      "id": "blk-A",
+      "b": "A",
+      "f": 1,
+      "type": "block",
+      "cat": "block"
+    },
+    {
+      "id": "blk-B",
+      "b": "B",
+      "f": 1,
+      "type": "block",
+      "cat": "block"
+    },
+    {
+      "b": "D",
+      "f": 1,
+      "code": "D117",
+      "alt": "A1",
+      "type": "lecture_hall",
+      "cat": "halls",
+      "barrel": 1,
+      "pos": [369, 712],
+      "id": "D117"
+    },
+    {
+      "b": "D",
+      "f": 2,
+      "code": "D218",
+      "alt": "A2",
+      "type": "lecture_hall",
+      "cat": "halls",
+      "barrel": 1,
+      "pos": [369, 712],
+      "id": "D218"
+    },
+    {
+      "b": "D",
+      "f": 1,
+      "code": "D116",
+      "alt": "B1",
+      "type": "lecture_hall",
+      "cat": "halls",
+      "barrel": 2,
+      "pos": [345, 660],
+      "id": "D116"
+    },
+    {
+      "b": "D",
+      "f": 2,
+      "code": "D217",
+      "alt": "B2",
+      "type": "lecture_hall",
+      "cat": "halls",
+      "barrel": 2,
+      "pos": [345, 660],
+      "id": "D217"
+    },
+    {
+      "b": "D",
+      "f": 1,
+      "code": "D113",
+      "alt": "C1",
+      "type": "lecture_hall",
+      "cat": "halls",
+      "barrel": 3,
+      "pos": [369, 605],
+      "id": "D113"
+    },
+    {
+      "b": "D",
+      "f": 2,
+      "code": "D214",
+      "alt": "C2",
+      "type": "lecture_hall",
+      "cat": "halls",
+      "barrel": 3,
+      "pos": [369, 605],
+      "id": "D214"
+    },
+    {
+      "b": "E",
+      "f": 1,
+      "code": "E117",
+      "alt": "D1",
+      "type": "lecture_hall",
+      "cat": "halls",
+      "barrel": 4,
+      "pos": [345, 527],
+      "id": "E117"
+    },
+    {
+      "b": "E",
+      "f": 2,
+      "code": "E221",
+      "alt": "D2",
+      "type": "lecture_hall",
+      "cat": "halls",
+      "barrel": 4,
+      "pos": [345, 527],
+      "id": "E221"
+    },
+    {
+      "b": "D",
+      "f": 1,
+      "code": "D101",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "D101"
+    },
+    {
+      "b": "D",
+      "f": 1,
+      "code": "D102",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "D102"
+    },
+    {
+      "b": "D",
+      "f": 1,
+      "code": "D103",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "D103"
+    },
+    {
+      "b": "D",
+      "f": 1,
+      "code": "D104",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "D104"
+    },
+    {
+      "b": "D",
+      "f": 1,
+      "code": "D105",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "D105"
+    },
+    {
+      "b": "D",
+      "f": 2,
+      "code": "D201",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "D201"
+    },
+    {
+      "b": "D",
+      "f": 2,
+      "code": "D202",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "D202"
+    },
+    {
+      "b": "D",
+      "f": 2,
+      "code": "D203",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "D203"
+    },
+    {
+      "b": "D",
+      "f": 2,
+      "code": "D204",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "D204"
+    },
+    {
+      "b": "D",
+      "f": 2,
+      "code": "D205",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "D205"
+    },
+    {
+      "b": "D",
+      "f": 3,
+      "code": "D301",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "D301"
+    },
+    {
+      "b": "D",
+      "f": 3,
+      "code": "D302",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "D302"
+    },
+    {
+      "b": "D",
+      "f": 3,
+      "code": "D303",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "D303"
+    },
+    {
+      "b": "D",
+      "f": 3,
+      "code": "D304",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "D304"
+    },
+    {
+      "b": "D",
+      "f": 3,
+      "code": "D305",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "D305"
+    },
+    {
+      "b": "E",
+      "f": 1,
+      "code": "E101",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "E101"
+    },
+    {
+      "b": "E",
+      "f": 1,
+      "code": "E102",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "E102"
+    },
+    {
+      "b": "E",
+      "f": 1,
+      "code": "E103",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "E103"
+    },
+    {
+      "b": "E",
+      "f": 1,
+      "code": "E104",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "E104"
+    },
+    {
+      "b": "E",
+      "f": 1,
+      "code": "E105",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "E105"
+    },
+    {
+      "b": "E",
+      "f": 2,
+      "code": "E201",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "E201"
+    },
+    {
+      "b": "E",
+      "f": 2,
+      "code": "E202",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "E202"
+    },
+    {
+      "b": "E",
+      "f": 2,
+      "code": "E203",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "E203"
+    },
+    {
+      "b": "E",
+      "f": 2,
+      "code": "E204",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "E204"
+    },
+    {
+      "b": "E",
+      "f": 2,
+      "code": "E205",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "E205"
+    },
+    {
+      "b": "E",
+      "f": 3,
+      "code": "E301",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "E301"
+    },
+    {
+      "b": "E",
+      "f": 3,
+      "code": "E302",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "E302"
+    },
+    {
+      "b": "E",
+      "f": 3,
+      "code": "E303",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "E303"
+    },
+    {
+      "b": "E",
+      "f": 3,
+      "code": "E304",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "E304"
+    },
+    {
+      "b": "E",
+      "f": 3,
+      "code": "E305",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "E305"
+    },
+    {
+      "b": "F",
+      "f": 1,
+      "code": "F101",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "F101"
+    },
+    {
+      "b": "F",
+      "f": 1,
+      "code": "F102",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "F102"
+    },
+    {
+      "b": "F",
+      "f": 1,
+      "code": "F103",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "F103"
+    },
+    {
+      "b": "F",
+      "f": 1,
+      "code": "F104",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "F104"
+    },
+    {
+      "b": "F",
+      "f": 1,
+      "code": "F105",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "F105"
+    },
+    {
+      "b": "F",
+      "f": 1,
+      "code": "F107",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "F107"
+    },
+    {
+      "b": "F",
+      "f": 1,
+      "code": "F108",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "F108"
+    },
+    {
+      "b": "F",
+      "f": 2,
+      "code": "F201",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "F201"
+    },
+    {
+      "b": "F",
+      "f": 2,
+      "code": "F202",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "F202"
+    },
+    {
+      "b": "F",
+      "f": 2,
+      "code": "F203",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "F203"
+    },
+    {
+      "b": "F",
+      "f": 2,
+      "code": "F204",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "F204"
+    },
+    {
+      "b": "F",
+      "f": 2,
+      "code": "F205",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "F205"
+    },
+    {
+      "b": "F",
+      "f": 3,
+      "code": "F301",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "F301"
+    },
+    {
+      "b": "F",
+      "f": 3,
+      "code": "F302",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "F302"
+    },
+    {
+      "b": "F",
+      "f": 3,
+      "code": "F303",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "F303"
+    },
+    {
+      "b": "F",
+      "f": 3,
+      "code": "F304",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "F304"
+    },
+    {
+      "b": "F",
+      "f": 3,
+      "code": "F305",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "F305"
+    },
+    {
+      "b": "G",
+      "f": 1,
+      "code": "G101",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "G101"
+    },
+    {
+      "b": "G",
+      "f": 1,
+      "code": "G102",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "G102"
+    },
+    {
+      "b": "G",
+      "f": 1,
+      "code": "G103",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "G103"
+    },
+    {
+      "b": "G",
+      "f": 1,
+      "code": "G104",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "G104"
+    },
+    {
+      "b": "G",
+      "f": 1,
+      "code": "G105",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "G105"
+    },
+    {
+      "b": "G",
+      "f": 1,
+      "code": "G107",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "G107"
+    },
+    {
+      "b": "G",
+      "f": 1,
+      "code": "G108",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "G108"
+    },
+    {
+      "b": "G",
+      "f": 2,
+      "code": "G201",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "G201"
+    },
+    {
+      "b": "G",
+      "f": 2,
+      "code": "G202",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "G202"
+    },
+    {
+      "b": "G",
+      "f": 2,
+      "code": "G203",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "G203"
+    },
+    {
+      "b": "G",
+      "f": 2,
+      "code": "G204",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "G204"
+    },
+    {
+      "b": "G",
+      "f": 2,
+      "code": "G205",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "G205"
+    },
+    {
+      "b": "G",
+      "f": 3,
+      "code": "G301",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "G301"
+    },
+    {
+      "b": "G",
+      "f": 3,
+      "code": "G302",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "G302"
+    },
+    {
+      "b": "G",
+      "f": 3,
+      "code": "G303",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "G303"
+    },
+    {
+      "b": "G",
+      "f": 3,
+      "code": "G304",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "G304"
+    },
+    {
+      "b": "G",
+      "f": 3,
+      "code": "G305",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "G305"
+    },
+    {
+      "b": "H",
+      "f": 1,
+      "code": "H101",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "H101"
+    },
+    {
+      "b": "H",
+      "f": 1,
+      "code": "H102",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "H102"
+    },
+    {
+      "b": "H",
+      "f": 1,
+      "code": "H103",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "H103"
+    },
+    {
+      "b": "H",
+      "f": 2,
+      "code": "H201",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "H201"
+    },
+    {
+      "b": "H",
+      "f": 2,
+      "code": "H202",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "H202"
+    },
+    {
+      "b": "H",
+      "f": 2,
+      "code": "H203",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "H203"
+    },
+    {
+      "b": "H",
+      "f": 3,
+      "code": "H301",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "H301"
+    },
+    {
+      "b": "H",
+      "f": 3,
+      "code": "H302",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "H302"
+    },
+    {
+      "b": "H",
+      "f": 3,
+      "code": "H303",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "H303"
+    },
+    {
+      "b": "H",
+      "f": 1,
+      "code": "H01",
+      "type": "classroom",
+      "cat": "rooms",
+      "hwing": 1,
+      "id": "H01"
+    },
+    {
+      "b": "H",
+      "f": 1,
+      "code": "H02",
+      "type": "classroom",
+      "cat": "rooms",
+      "hwing": 1,
+      "id": "H02"
+    },
+    {
+      "b": "H",
+      "f": 1,
+      "code": "H03",
+      "type": "classroom",
+      "cat": "rooms",
+      "hwing": 1,
+      "id": "H03"
+    },
+    {
+      "b": "I",
+      "f": 1,
+      "code": "I101",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "I101"
+    },
+    {
+      "b": "I",
+      "f": 1,
+      "code": "I102",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "I102"
+    },
+    {
+      "b": "I",
+      "f": 1,
+      "code": "I103",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "I103"
+    },
+    {
+      "b": "I",
+      "f": 2,
+      "code": "I201",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "I201"
+    },
+    {
+      "b": "I",
+      "f": 2,
+      "code": "I202",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "I202"
+    },
+    {
+      "b": "I",
+      "f": 2,
+      "code": "I203",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "I203"
+    },
+    {
+      "b": "I",
+      "f": 2,
+      "code": "I209",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "I209"
+    },
+    {
+      "b": "I",
+      "f": 2,
+      "code": "I210",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "I210"
+    },
+    {
+      "b": "I",
+      "f": 2,
+      "code": "I211",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "I211"
+    },
+    {
+      "b": "I",
+      "f": 3,
+      "code": "I301",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "I301"
+    },
+    {
+      "b": "I",
+      "f": 3,
+      "code": "I302",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "I302"
+    },
+    {
+      "b": "I",
+      "f": 3,
+      "code": "I303",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "I303"
+    },
+    {
+      "b": "I",
+      "f": 3,
+      "code": "I309",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "I309"
+    },
+    {
+      "b": "I",
+      "f": 3,
+      "code": "I310",
+      "type": "classroom",
+      "cat": "rooms",
+      "id": "I310"
+    },
+    {
+      "id": "a-hall",
+      "b": "A",
+      "f": 1,
+      "type": "venue",
+      "cat": "halls",
+      "key": 1,
+      "pos": [126, 846],
+      "icon": "hall",
+      "n": {
+        "en": "Assembly Hall (Red Hall)",
+        "ru": "Актовый зал (Красный зал)",
+        "kk": "Акт залы (Қызыл зал)"
+      },
+      "kw": "assembly hall red hall auditorium events актовый зал красный акт залы қызыл зал"
+    },
+    {
+      "id": "b-lib",
+      "b": "B",
+      "f": 1,
+      "type": "library",
+      "cat": "study",
+      "key": 1,
+      "pos": [262, 895],
+      "icon": "book",
+      "n": {
+        "en": "SDU Library",
+        "ru": "Библиотека SDU",
+        "kk": "SDU кітапханасы"
+      },
+      "kw": "library books study read quiet библиотека книги учеба читать заниматься кітапхана кітап оқу"
+    },
+    {
+      "id": "c-entrance",
+      "b": "C",
+      "f": 1,
+      "type": "entrance",
+      "cat": "services",
+      "key": 1,
+      "pos": [414, 852],
+      "icon": "door",
+      "n": {
+        "en": "Main Entrance",
+        "ru": "Главный вход",
+        "kk": "Басты кіреберіс"
+      },
+      "kw": "main entrance door вход главный кіреберіс басты есік"
+    },
+    {
+      "id": "c-info",
+      "b": "C",
+      "f": 1,
+      "type": "service",
+      "cat": "services",
+      "key": 1,
+      "pos": [380, 838],
+      "icon": "info",
+      "n": {
+        "en": "Info Desk",
+        "ru": "Информационная стойка",
+        "kk": "Ақпарат бюросы"
+      },
+      "kw": "info desk reception administration admin help информация инфостойка ресепшн администрация справка ақпарат анықтама әкімшілік"
+    },
+    {
+      "id": "c-wifi",
+      "b": "C",
+      "f": 1,
+      "type": "service",
+      "cat": "study",
+      "key": 1,
+      "pos": [342, 825],
+      "icon": "wifi",
+      "n": {
+        "en": "Wi-Fi Zone",
+        "ru": "Зона Wi-Fi",
+        "kk": "Wi-Fi аймағы"
+      },
+      "kw": "wifi internet zone study интернет зона учеба аймақ оқу"
+    },
+    {
+      "id": "c-wardrobe",
+      "b": "C",
+      "f": 1,
+      "type": "service",
+      "cat": "services",
+      "key": 1,
+      "pos": [405, 786],
+      "icon": "hanger",
+      "n": {
+        "en": "Wardrobe",
+        "ru": "Гардероб",
+        "kk": "Гардероб"
+      },
+      "kw": "wardrobe coat cloakroom jacket гардероб куртка пальто киім"
+    },
+    {
+      "id": "e-redcanteen",
+      "b": "E",
+      "f": 1,
+      "type": "canteen",
+      "cat": "food",
+      "key": 1,
+      "icon": "food",
+      "n": {
+        "en": "Red Canteen",
+        "ru": "Красная столовая",
+        "kk": "Қызыл асхана"
+      },
+      "kw": "red canteen красная қызыл"
+    },
+    {
+      "id": "e-canteen3",
+      "b": "E",
+      "f": 3,
+      "type": "canteen",
+      "cat": "food",
+      "icon": "food",
+      "n": {
+        "en": "3rd floor canteen (Block E)",
+        "ru": "Столовая на 3 этаже (блок E)",
+        "kk": "3-қабаттағы асхана (E блогы)"
+      }
+    },
+    {
+      "id": "e-urbo",
+      "b": "E",
+      "f": 1,
+      "type": "cafe",
+      "cat": "food",
+      "icon": "cup",
+      "n": {
+        "en": "Urbo Coffee",
+        "ru": "Urbo Coffee",
+        "kk": "Urbo Coffee"
+      },
+      "kw": "urbo"
+    },
+    {
+      "id": "e-redcoffee",
+      "b": "E",
+      "f": 1,
+      "type": "cafe",
+      "cat": "food",
+      "icon": "cup",
+      "n": {
+        "en": "Red Coffee",
+        "ru": "Red Coffee",
+        "kk": "Red Coffee"
+      },
+      "kw": "red"
+    },
+    {
+      "id": "f-canteen2",
+      "b": "F",
+      "f": 2,
+      "type": "canteen",
+      "cat": "food",
+      "key": 1,
+      "icon": "food",
+      "n": {
+        "en": "2nd floor canteen (Block F)",
+        "ru": "Столовая на 2 этаже (блок F)",
+        "kk": "2-қабаттағы асхана (F блогы)"
+      }
+    },
+    {
+      "id": "f-canteen3",
+      "b": "F",
+      "f": 3,
+      "type": "canteen",
+      "cat": "food",
+      "icon": "food",
+      "n": {
+        "en": "3rd floor canteen (Block F)",
+        "ru": "Столовая на 3 этаже (блок F)",
+        "kk": "3-қабаттағы асхана (F блогы)"
+      }
+    },
+    {
+      "id": "f-market",
+      "b": "F",
+      "f": 1,
+      "type": "shop",
+      "cat": "services",
+      "key": 1,
+      "icon": "shop",
+      "n": {
+        "en": "Campus Market",
+        "ru": "Маркет кампуса",
+        "kk": "Кампус маркеті"
+      },
+      "kw": "market shop store buy snacks магазин маркет купить дүкен сатып алу"
+    },
+    {
+      "id": "de-support",
+      "b": "E",
+      "f": 1,
+      "type": "service",
+      "cat": "services",
+      "pos": [291, 613],
+      "icon": "heart",
+      "between": 1,
+      "n": {
+        "en": "Student Support Center",
+        "ru": "Центр поддержки студентов",
+        "kk": "Студенттерді қолдау орталығы"
+      },
+      "kw": "support help student services поддержка помощь студенты қолдау көмек"
+    },
+    {
+      "id": "g-medical",
+      "b": "G",
+      "f": 1,
+      "type": "medical",
+      "cat": "health",
+      "key": 1,
+      "pos": [289, 188],
+      "icon": "plus",
+      "n": {
+        "en": "Medical Center",
+        "ru": "Медицинский центр",
+        "kk": "Медициналық орталық"
+      },
+      "kw": "medical health clinic doctor nurse sick медпункт медицинский врач здоровье болит медсестра дәрігер денсаулық медбике ауырып"
+    },
+    {
+      "id": "g-back",
+      "b": "G",
+      "f": 1,
+      "type": "entrance",
+      "cat": "services",
+      "pos": [431, 258],
+      "icon": "door",
+      "n": {
+        "en": "Back Entrance (Block G)",
+        "ru": "Задний вход (блок G)",
+        "kk": "Артқы кіреберіс (G блогы)"
+      },
+      "kw": "entrance back door вход задний кіреберіс артқы"
+    },
+    {
+      "id": "g-tennis",
+      "b": "G",
+      "f": 1,
+      "type": "sport",
+      "cat": "sport",
+      "pos": [378, 290],
+      "icon": "tennis",
+      "n": {
+        "en": "Mini Tennis Court",
+        "ru": "Мини-теннисный корт",
+        "kk": "Шағын теннис корты"
+      },
+      "kw": "tennis sport ping pong court теннис спорт пинг понг"
+    },
+    {
+      "id": "h-minicanteen",
+      "b": "H",
+      "f": 1,
+      "type": "canteen",
+      "cat": "food",
+      "icon": "food",
+      "n": {
+        "en": "Mini Canteen (Block H)",
+        "ru": "Мини-столовая (блок H)",
+        "kk": "Шағын асхана (H блогы)"
+      },
+      "kw": "mini"
+    },
+    {
+      "id": "i-back",
+      "b": "I",
+      "f": 1,
+      "type": "entrance",
+      "cat": "services",
+      "icon": "door",
+      "n": {
+        "en": "Back Entrance (Block I)",
+        "ru": "Задний вход (блок I)",
+        "kk": "Артқы кіреберіс (I блогы)"
+      },
+      "kw": "entrance back door вход задний кіреберіс артқы"
+    }
+  ],
+  "faculty": {
+    "D": {
+      "en": "Faculty of Law & Social Sciences",
+      "ru": "Факультет права и социальных наук",
+      "kk": "Құқық және әлеуметтік ғылымдар факультеті",
+      "lbl": {
+        "en": ["Law &", "Social Sciences"],
+        "ru": ["Право и", "соц. науки"],
+        "kk": ["Құқық және", "әлеум. ғылымдар"]
+      }
+    },
+    "E": {
+      "en": "Faculty of Education & Humanities",
+      "ru": "Факультет педагогики и гуманитарных наук",
+      "kk": "Педагогика және гуманитарлық ғылымдар факультеті",
+      "lbl": {
+        "en": ["Education &", "Humanities"],
+        "ru": ["Педагогика и", "гуманитарные"],
+        "kk": ["Педагогика және", "гуманитарлық"]
+      }
+    },
+    "F": {
+      "en": "Faculty of Engineering and Natural Sciences",
+      "ru": "Факультет инженерии и естественных наук",
+      "kk": "Инженерия және жаратылыстану ғылымдары факультеті",
+      "lbl": {
+        "en": ["Engineering &", "Natural Sciences"],
+        "ru": ["Инженерия и", "естеств. науки"],
+        "kk": ["Инженерия және", "жаратылыстану"]
+      }
+    },
+    "G": {
+      "en": "SDU Business School",
+      "ru": "Бизнес-школа SDU",
+      "kk": "SDU Бизнес мектебі",
+      "lbl": {
+        "en": ["SDU Business", "School"],
+        "ru": ["Бизнес-школа", "SDU"],
+        "kk": ["SDU Бизнес", "мектебі"]
+      }
+    }
+  },
+  "order": ["I", "H", "G", "F", "E", "D", "C", "A", "B"],
+  "links": {
+    "A": ["C"],
+    "B": ["C"],
+    "C": ["A", "B", "D"],
+    "D": ["C", "E"],
+    "E": ["D", "F"],
+    "F": ["E", "G"],
+    "G": ["F", "H"],
+    "H": ["G", "I"],
+    "I": ["H"]
+  },
+  "anchors": {
+    "A": [150, 840],
+    "B": [262, 870],
+    "C": [336, 800],
+    "D": [316, 680],
+    "E": [316, 535],
+    "F": [316, 395],
+    "G": [316, 252],
+    "H": [316, 110],
+    "I": [316, 6]
+  },
+  "wings": {
+    "D": [240, 686],
+    "E": [240, 542],
+    "F": [240, 401],
+    "G": [240, 257],
+    "H": [240, 112]
+  },
+  "barrels": {
+    "1": [369, 712],
+    "2": [345, 660],
+    "3": [369, 605],
+    "4": [345, 527]
+  },
+  "floors": [1, 2, 3],
+  "schedule": [
+    {
+      "placeId": "F201",
+      "demo": true,
+      "time": {
+        "en": "Today · 10:00",
+        "ru": "Сегодня · 10:00",
+        "kk": "Бүгін · 10:00"
+      },
+      "subject": {
+        "en": "Software Engineering",
+        "ru": "Software Engineering",
+        "kk": "Software Engineering"
+      }
+    }
+  ]
+}

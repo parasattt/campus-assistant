@@ -1,0 +1,399 @@
+import { afterEach, describe, expect, it } from "vitest";
+import { translate } from "@sdu/shared";
+import { buildApp } from "../apps/server/src/app";
+import { parseEnv } from "../apps/server/src/env";
+import { bootV2, campus, until } from "./fixtures";
+import { expectCleanText } from "./mojibake";
+
+const cleanup: (() => void | Promise<void>)[] = [];
+afterEach(async () => {
+  for (const callback of cleanup.splice(0).reverse()) await callback();
+});
+
+async function testBrowser() {
+  const app = await buildApp(
+    parseEnv({ DEV_AUTH: "true", NODE_ENV: "test", DATABASE_PATH: ":memory:" }),
+    async () => undefined,
+    null,
+  );
+  cleanup.push(() => app.close());
+  const cookies = new Map<string, string>();
+  let corrupted = false;
+  let offline = false;
+  const open = async (state: Record<string, string>) => {
+    const result = await bootV2(async (path, init) => {
+      if (offline) throw new TypeError("Offline");
+      if (path === "/api/v1/me" && corrupted)
+        return Response.json({ user: { email: "invalid" } });
+      const headers = Object.fromEntries(new Headers(init.headers));
+      headers.cookie = [...cookies]
+        .map(([name, value]) => name + "=" + value)
+        .join("; ");
+      const method = init.method as "GET" | "POST" | "PUT" | "DELETE";
+      const reply = await app.inject({
+        url: path,
+        method,
+        headers,
+        payload: typeof init.body === "string" ? init.body : undefined,
+      });
+      const raw = reply.headers["set-cookie"];
+      for (const cookie of Array.isArray(raw)
+        ? raw
+        : raw
+          ? [String(raw)]
+          : []) {
+        const segment = cookie.split(";")[0];
+        const equals = segment.indexOf("=");
+        cookies.set(segment.slice(0, equals), segment.slice(equals + 1));
+      }
+      return new Response(reply.statusCode === 204 ? null : reply.body, {
+        status: reply.statusCode,
+      });
+    }, state);
+    cleanup.push(() => result.window.close());
+    return result;
+  };
+  return {
+    open,
+    corrupt: () => {
+      corrupted = true;
+    },
+    disconnect: () => {
+      offline = true;
+    },
+    reconnect: () => {
+      offline = false;
+    },
+  };
+}
+
+type Browser = Awaited<ReturnType<typeof bootV2>>;
+function click(browser: Browser, selector: string) {
+  const button = browser.window.document.querySelector<HTMLElement>(selector);
+  if (!button) throw new Error("Missing control " + selector);
+  button.click();
+}
+function submit(browser: Browser, form: string, input: string, value: string) {
+  const d = browser.window.document;
+  d.querySelector<HTMLInputElement>(input)!.value = value;
+  d.querySelector(form)!.dispatchEvent(
+    new browser.window.Event("submit", { bubbles: true, cancelable: true }),
+  );
+}
+function state(browser: Browser): Record<string, string> {
+  const storage = browser.window.localStorage;
+  return Object.fromEntries(
+    Array.from({ length: storage.length }, (_, index) => {
+      const key = storage.key(index)!;
+      return [key, storage.getItem(key)!];
+    }),
+  );
+}
+function visible(browser: Browser, selector: string): boolean {
+  return (
+    browser.window.document.querySelector<HTMLElement>(selector)?.hidden ===
+    false
+  );
+}
+function expectCleanDomText(browser: Browser, selector: string, lang: string) {
+  const { window } = browser;
+  const d = window.document;
+  const root = d.querySelector(selector);
+  const label = lang + " " + selector;
+  expect(root, label).not.toBeNull();
+  const walker = d.createTreeWalker(root!, window.NodeFilter.SHOW_TEXT);
+  const parts: string[] = [];
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (node.parentElement?.closest("[hidden], script, style")) continue;
+    const text = node.textContent ?? "";
+    expectCleanText(text, label);
+    parts.push(text);
+  }
+  const text = parts.join("").trim();
+  expect(text, label).not.toBe("");
+  expectCleanText(text, label);
+}
+
+const count = (browser: Browser) =>
+  browser.window.document.querySelectorAll(".msg.me").length;
+const up = '.msg.bot:last-child button[data-v="up"]';
+const down = '.msg.bot:last-child button[data-v="down"]';
+const exportButton = "#fb-export";
+const pressed = (browser: Browser, selector: string) =>
+  browser.window.document.querySelector(selector)?.getAttribute("aria-pressed");
+const disabled = (browser: Browser) =>
+  browser.window.document.querySelector<HTMLButtonElement>(exportButton)!
+    .disabled;
+
+describe("Sprint 6 browser scenarios", () => {
+  it("AUTH-QT1 Given guest activity, when signing in and reloading, then account and guest saves stay separate", async () => {
+    const test = await testBrowser();
+    const guest = await test.open({
+      "sdunav.favorites": '["D218"]',
+      "sdunav.session": "{bad",
+    });
+    click(guest, '[data-tab="ask"]');
+    submit(guest, "#askform", "#askq", "Where is D218?");
+    await until(() => count(guest) === 1);
+    click(guest, "#acctbtn");
+    expect(visible(guest, "#loginform")).toBe(true);
+    submit(guest, "#dev-auth", "#dev-email", "student@sdu.edu.kz");
+    await until(() => visible(guest, "#acct-in") && count(guest) === 0);
+    click(guest, '[data-tab="favorites"]');
+    expect(
+      guest.window.document.querySelector('#favorites [data-id="D218"]'),
+    ).toBeNull();
+    click(guest, '[data-tab="ask"]');
+    submit(guest, "#askform", "#askq", "Where is F201?");
+    await until(() => count(guest) === 1);
+    const account = await test.open(state(guest));
+    expect(visible(account, "#acct-in")).toBe(true);
+    expect(
+      account.window.document.querySelector(".msg.me")?.textContent,
+    ).toContain("F201");
+    click(account, "#acctbtn");
+    click(account, '[data-act="signout"]');
+    await until(
+      () =>
+        visible(account, "#loginform") &&
+        account.window.document
+          .querySelector(".msg.me")
+          ?.textContent?.includes("D218") === true,
+    );
+    click(account, '[data-tab="favorites"]');
+    expect(
+      account.window.document.querySelector('#favorites [data-id="D218"]'),
+    ).toBeTruthy();
+    expect([...guest.errors, ...account.errors]).toEqual([]);
+  });
+
+  it("AUTH-QT1 Given a corrupted session response, when opening v2, then guest saves load", async () => {
+    const test = await testBrowser();
+    test.corrupt();
+    const browser = await test.open({
+      "sdunav.favorites": '["D218",null,"D218"]',
+      "sdunav.chatHistory.v1": JSON.stringify([
+        {
+          id: "old-1",
+          createdAt: 1000,
+          question: "Old guest question",
+          answer: "Old guest answer",
+        },
+      ]),
+    });
+    expect(count(browser)).toBe(1);
+    click(browser, '[data-tab="favorites"]');
+    expect(
+      browser.window.document.querySelector('#favorites [data-id="D218"]'),
+    ).toBeTruthy();
+    expect(browser.errors).toEqual([]);
+  });
+
+  it.each([false, true])(
+    "FDBK-QT1 Given a reply, when rating and reloading with signedIn=%s, then ratings persist, change and clear",
+    async (signedIn) => {
+      const test = await testBrowser();
+      const browser = await test.open({});
+      click(browser, "#acctbtn");
+      if (signedIn) {
+        submit(browser, "#dev-auth", "#dev-email", "student@sdu.edu.kz");
+        await until(() => visible(browser, "#acct-in"));
+      }
+      expect(disabled(browser)).toBe(true);
+      click(browser, '[data-tab="ask"]');
+      expect(
+        browser.window.document.querySelector(".msg.bot:first-child .fb-btn"),
+      ).toBeNull();
+      submit(browser, "#askform", "#askq", "Where is D218?");
+      await until(() => count(browser) === 1);
+      click(browser, up);
+      await until(() => pressed(browser, up) === "true" && !disabled(browser));
+      const reloaded = await test.open(state(browser));
+      expect(pressed(reloaded, up)).toBe("true");
+      expect(disabled(reloaded)).toBe(false);
+      click(reloaded, down);
+      await until(
+        () =>
+          pressed(reloaded, down) === "true" &&
+          pressed(reloaded, up) === "false",
+      );
+      click(reloaded, down);
+      await until(
+        () => pressed(reloaded, down) === "false" && disabled(reloaded),
+      );
+      expect([...browser.errors, ...reloaded.errors]).toEqual([]);
+    },
+  );
+
+  it("keeps an open account’s offline reply in memory and saves it when the connection returns", async () => {
+    const test = await testBrowser();
+    const browser = await test.open({});
+    click(browser, "#acctbtn");
+    submit(browser, "#dev-auth", "#dev-email", "student@sdu.edu.kz");
+    await until(() => visible(browser, "#acct-in"));
+    click(browser, '[data-tab="ask"]');
+    test.disconnect();
+    submit(browser, "#askform", "#askq", "Where is D218?");
+    await until(() => count(browser) === 1);
+    expect(state(browser)["sdunav.chatHistory.v1"]).toBeUndefined();
+    expect(
+      browser.window.document
+        .querySelector("#chat-storage-status")
+        ?.classList.contains("warn"),
+    ).toBe(true);
+    test.reconnect();
+    browser.window.dispatchEvent(new browser.window.Event("online"));
+    await until(
+      () =>
+        browser.window.document
+          .querySelector("#chat-storage-status")
+          ?.classList.contains("warn") === false,
+    );
+    const reloaded = await test.open(state(browser));
+    expect(count(reloaded)).toBe(1);
+  });
+
+  it.each(["ru", "kk"] as const)(
+    "shows the %s sync banner after development sign-in",
+    async (lang) => {
+      const test = await testBrowser();
+      const browser = await test.open({});
+      const d = browser.window.document;
+      const selector = "#chat-storage-status";
+      const guest = translate(lang, "chat_storage_info");
+      const synced = translate(lang, "chat_synced");
+
+      click(browser, `[data-lang="${lang}"]`);
+      expect(d.documentElement.lang).toBe(lang);
+      click(browser, '[data-tab="ask"]');
+      expect(d.querySelector(selector)?.textContent).toBe(guest);
+
+      click(browser, "#acctbtn");
+      expect(visible(browser, "#dev-auth")).toBe(true);
+      submit(browser, "#dev-auth", "#dev-email", "student@sdu.edu.kz");
+      await until(() => visible(browser, "#acct-in"));
+      click(browser, '[data-tab="ask"]');
+
+      expect(visible(browser, "#v-ask")).toBe(true);
+      expect(visible(browser, selector)).toBe(true);
+      const status = d.querySelector(selector)!;
+      expect(status.classList.contains("warn")).toBe(false);
+      const text = status.textContent ?? "";
+      expect(text).toBe(synced);
+      expectCleanText(text, lang + ".chat_synced");
+      expect(browser.errors).toEqual([]);
+    },
+  );
+
+  it("renders clean DOM text across all pages and the navigation menu in each language", async () => {
+    const test = await testBrowser();
+    const browser = await test.open({ "sdunav.favorites": '["D218"]' });
+    const d = browser.window.document;
+
+    click(browser, '[data-tab="ask"]');
+    submit(browser, "#askform", "#askq", "Where is D218?");
+    await until(() => count(browser) === 1);
+
+    const pages = [
+      ['[data-tab="search"]', "#v-search"],
+      ['[data-tab="map"]', "#v-map"],
+      ['[data-tab="places"]', "#v-places"],
+      ['[data-tab="favorites"]', "#v-favorites"],
+      ['[data-tab="ask"]', "#v-ask"],
+      ['#thread [data-act="route"][data-id="D218"]', "#v-route"],
+      ["#acctbtn", "#v-account"],
+    ] as const;
+
+    for (const lang of ["en", "ru", "kk"]) {
+      click(browser, `[data-lang="${lang}"]`);
+      expect(d.documentElement.lang).toBe(lang);
+      for (const [control, page] of pages) {
+        click(browser, control);
+        expect(visible(browser, page), lang + " " + page).toBe(true);
+        expectCleanDomText(browser, page, lang);
+      }
+
+      for (const selector of ["#rail", ".topbar", "#mapwrap"]) {
+        expectCleanDomText(browser, selector, lang);
+      }
+    }
+    expect(browser.errors).toEqual([]);
+  });
+
+  it("renders the guest account and chat feedback in English, Russian and Kazakh", async () => {
+    const test = await testBrowser();
+    const browser = await test.open({});
+    const d = browser.window.document;
+
+    click(browser, '[data-tab="ask"]');
+    submit(browser, "#askform", "#askq", "Where is D218?");
+    await until(() => count(browser) === 1);
+
+    const expected = [
+      {
+        lang: "en",
+        title: "Student account",
+        intro:
+          "Sign in with your SDU Google account. Guest activity stays on this device.",
+        signIn: "Development sign-in",
+        feedback: ["Helpful", "Not helpful"],
+      },
+      {
+        lang: "ru",
+        title: "Аккаунт студента",
+        intro:
+          "Войдите через аккаунт Google SDU. Данные гостя останутся на этом устройстве.",
+        signIn: "Тестовый вход",
+        feedback: ["Полезно", "Не помогло"],
+      },
+      {
+        lang: "kk",
+        title: "Студент аккаунты",
+        intro:
+          "SDU Google аккаунтымен кіріңіз. Қонақ деректері осы құрылғыда қалады.",
+        signIn: "Сынақ кіру",
+        feedback: ["Пайдалы", "Көмектеспеді"],
+      },
+    ];
+
+    for (const { lang, title, intro, signIn, feedback } of expected) {
+      click(browser, `[data-lang="${lang}"]`);
+      expect(d.documentElement.lang).toBe(lang);
+
+      click(browser, "#acctbtn");
+      expect(visible(browser, "#loginform")).toBe(true);
+      expect(d.querySelector('[data-t="acct_title"]')?.textContent).toBe(title);
+      expect(d.querySelector("#acct-sub")?.textContent).toBe(intro);
+      expect(d.querySelector("#dev-signin")?.textContent).toBe(signIn);
+
+      click(browser, '[data-tab="ask"]');
+      expect(
+        [up, down].map((selector) =>
+          d.querySelector(selector)?.textContent?.trim(),
+        ),
+      ).toEqual(feedback);
+    }
+
+    expect(browser.errors).toEqual([]);
+  });
+
+  it("CTX-QT1 Given cached campus and a previous turn, when offline, then the follow-up works", async () => {
+    const test = await testBrowser();
+    const browser = await test.open({});
+    click(browser, '[data-tab="ask"]');
+    submit(browser, "#askform", "#askq", "Where is D218?");
+    await until(() => count(browser) === 1);
+    test.disconnect();
+    const offline = await test.open({
+      ...state(browser),
+      "sdunav.campus.v1": JSON.stringify(campus),
+    });
+    click(offline, '[data-tab="ask"]');
+    submit(offline, "#askform", "#askq", "What floor is it on?");
+    await until(() => count(offline) === 2);
+    expect(
+      offline.window.document.querySelector(".msg.bot:last-child")?.textContent,
+    ).toContain("2nd floor");
+    expect(offline.errors).toEqual([]);
+  });
+});

@@ -1,0 +1,32 @@
+import { z } from "zod";
+const envSchema = z.object({
+  NODE_ENV: z.enum(["development", "test", "production"]).optional(),
+  PORT: z.coerce.number().int().min(1).max(65535).optional(),
+  HOST: z.string().min(1).optional(),
+  DATABASE_PATH: z.string().min(1).optional(),
+  AUTH_DOMAIN: z
+    .string()
+    .toLowerCase()
+    .regex(/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/)
+    .optional(),
+  GOOGLE_CLIENT_ID: z
+    .union([z.literal(""), z.string().endsWith(".apps.googleusercontent.com")])
+    .optional(),
+  DEV_AUTH: z.enum(["true", "false"]).optional(),
+});
+export function parseEnv(values: NodeJS.ProcessEnv) {
+  const env = envSchema.parse(values);
+  if (env.NODE_ENV === "production" && env.DEV_AUTH === "true") {
+    throw new Error("DEV_AUTH must be false in production");
+  }
+  return {
+    production: env.NODE_ENV === "production",
+    port: env.PORT ?? 3000,
+    host: env.HOST ?? "127.0.0.1",
+    databasePath: env.DATABASE_PATH ?? "navigator.db",
+    authDomain: env.AUTH_DOMAIN ?? "sdu.edu.kz",
+    googleClientId: env.GOOGLE_CLIENT_ID || null,
+    devAuth: env.DEV_AUTH === "true",
+  };
+}
+export type Config = ReturnType<typeof parseEnv>;

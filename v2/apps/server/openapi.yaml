@@ -1,0 +1,752 @@
+openapi: "3.1.0"
+info:
+  title: "SDU Navigator API"
+  version: "1.0.0"
+  description: "Account mutations require the X-CSRF-Token returned by GET /me and the matching CSRF cookie. Authentication endpoints are rate-limited."
+servers:
+  - url: "/api/v1"
+paths:
+  "/health":
+    get:
+      summary: "Read service health"
+      responses:
+        "200":
+          description: "Read service health"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                required:
+                  - "status"
+                properties:
+                  status:
+                    const: "ok"
+        default:
+          "$ref": "#/components/responses/Error"
+  "/campus":
+    get:
+      summary: "Read the complete offline campus dataset"
+      responses:
+        "200":
+          description: "Read the complete offline campus dataset"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Campus"
+        default:
+          "$ref": "#/components/responses/Error"
+  "/places":
+    get:
+      summary: "List places and rooms"
+      responses:
+        "200":
+          description: "List places and rooms"
+          content:
+            application/json:
+              schema:
+                type: "array"
+                items:
+                  "$ref": "#/components/schemas/Place"
+        default:
+          "$ref": "#/components/responses/Error"
+  "/places/{id}":
+    get:
+      summary: "Read a place or room"
+      parameters:
+        - "$ref": "#/components/parameters/Id"
+      responses:
+        "200":
+          description: "Read a place or room"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Place"
+        default:
+          "$ref": "#/components/responses/Error"
+  "/routes":
+    get:
+      summary: "Read the block adjacency graph"
+      responses:
+        "200":
+          description: "Read the block adjacency graph"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/RouteGraph"
+        default:
+          "$ref": "#/components/responses/Error"
+  "/floors":
+    get:
+      summary: "List campus floors"
+      responses:
+        "200":
+          description: "List campus floors"
+          content:
+            application/json:
+              schema:
+                type: "array"
+                items:
+                  type: "integer"
+        default:
+          "$ref": "#/components/responses/Error"
+  "/schedule":
+    get:
+      summary: "Read demo schedule"
+      responses:
+        "200":
+          description: "Read demo schedule"
+          content:
+            application/json:
+              schema:
+                type: "array"
+                items:
+                  "$ref": "#/components/schemas/Lesson"
+        default:
+          "$ref": "#/components/responses/Error"
+  "/assistant/ask":
+    post:
+      summary: "Answer a campus question with conversation context"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/Ask"
+      responses:
+        "200":
+          description: "Answer a campus question with conversation context"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Answer"
+        default:
+          "$ref": "#/components/responses/Error"
+  "/auth/google":
+    post:
+      summary: "Sign in with a Google ID token"
+      parameters:
+        - "$ref": "#/components/parameters/Csrf"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              required:
+                - "credential"
+              properties:
+                credential:
+                  type: "string"
+      responses:
+        "200":
+          description: "Sign in with a Google ID token"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Session"
+        default:
+          "$ref": "#/components/responses/Error"
+  "/auth/dev":
+    post:
+      summary: "Sign in to a development account if enabled"
+      parameters:
+        - "$ref": "#/components/parameters/Csrf"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              required:
+                - "email"
+              properties:
+                email:
+                  type: "string"
+      responses:
+        "200":
+          description: "Sign in to a development account if enabled"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Session"
+        default:
+          "$ref": "#/components/responses/Error"
+  "/auth/logout":
+    post:
+      summary: "Revoke the current session and clear its cookie"
+      parameters:
+        - "$ref": "#/components/parameters/Csrf"
+      responses:
+        "200":
+          description: "Revoke the current session and clear its cookie"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Session"
+        default:
+          "$ref": "#/components/responses/Error"
+  "/me":
+    get:
+      summary: "Read account status, Google configuration and CSRF token"
+      responses:
+        "200":
+          description: "Read account status, Google configuration and CSRF token"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Session"
+        default:
+          "$ref": "#/components/responses/Error"
+  "/me/favorites":
+    get:
+      summary: "Read current account favorites"
+      security:
+        - SessionCookie: []
+      responses:
+        "200":
+          description: "Read current account favorites"
+          content:
+            application/json:
+              schema:
+                type: "array"
+                items:
+                  type: "string"
+        default:
+          "$ref": "#/components/responses/Error"
+    put:
+      summary: "Replace current account favorites"
+      security:
+        - SessionCookie: []
+      parameters:
+        - "$ref": "#/components/parameters/Csrf"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "array"
+              items:
+                type: "string"
+      responses:
+        "200":
+          description: "Replace current account favorites"
+          content:
+            application/json:
+              schema:
+                type: "array"
+                items:
+                  type: "string"
+        default:
+          "$ref": "#/components/responses/Error"
+  "/me/chat-turns":
+    get:
+      summary: "List current account chat turns"
+      security:
+        - SessionCookie: []
+      responses:
+        "200":
+          description: "List current account chat turns"
+          content:
+            application/json:
+              schema:
+                type: "array"
+                items:
+                  "$ref": "#/components/schemas/Turn"
+        default:
+          "$ref": "#/components/responses/Error"
+    post:
+      summary: "Create a chat turn"
+      security:
+        - SessionCookie: []
+      parameters:
+        - "$ref": "#/components/parameters/Csrf"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/NewTurn"
+      responses:
+        "200":
+          description: "An identical turn with this ID already exists"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/NewTurn"
+        "201":
+          description: "Create a chat turn"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/NewTurn"
+        default:
+          "$ref": "#/components/responses/Error"
+    delete:
+      summary: "Delete current account chat history"
+      security:
+        - SessionCookie: []
+      parameters:
+        - "$ref": "#/components/parameters/Csrf"
+      responses:
+        "204":
+          description: "Completed"
+        default:
+          "$ref": "#/components/responses/Error"
+  "/me/chat-turns/{id}/feedback":
+    put:
+      summary: "Set or change the rating on an owned turn"
+      security:
+        - SessionCookie: []
+      parameters:
+        - "$ref": "#/components/parameters/Csrf"
+        - "$ref": "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              required:
+                - "rating"
+              properties:
+                rating:
+                  "$ref": "#/components/schemas/Rating"
+      responses:
+        "204":
+          description: "Completed"
+        default:
+          "$ref": "#/components/responses/Error"
+    delete:
+      summary: "Remove the rating from an owned turn"
+      security:
+        - SessionCookie: []
+      parameters:
+        - "$ref": "#/components/parameters/Csrf"
+        - "$ref": "#/components/parameters/Id"
+      responses:
+        "204":
+          description: "Completed"
+        default:
+          "$ref": "#/components/responses/Error"
+  "/feedback/export":
+    get:
+      summary: "Download current account ratings as JSON"
+      security:
+        - SessionCookie: []
+      responses:
+        "200":
+          description: "Download current account ratings as JSON"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Export"
+        default:
+          "$ref": "#/components/responses/Error"
+components:
+  securitySchemes:
+    SessionCookie:
+      type: "apiKey"
+      in: "cookie"
+      name: "__Host-sdu-session"
+      description: "The development cookie is named sdu-session."
+  parameters:
+    Csrf:
+      name: "X-CSRF-Token"
+      in: "header"
+      required: true
+      schema:
+        type: "string"
+    Id:
+      name: "id"
+      in: "path"
+      required: true
+      schema:
+        type: "string"
+  responses:
+    Error:
+      description: "A structured validation, authorization, rate-limit or server error"
+      content:
+        application/json:
+          schema:
+            type: "object"
+            required:
+              - "error"
+            properties:
+              error:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                properties:
+                  code:
+                    type: "string"
+                  message:
+                    type: "string"
+                  details:
+                    type: "array"
+                    items:
+                      type: "object"
+                      required:
+                        - "field"
+                        - "message"
+                      properties:
+                        field:
+                          type: "string"
+                        message:
+                          type: "string"
+  schemas:
+    Campus:
+      type: "object"
+      required:
+        - "places"
+        - "faculty"
+        - "order"
+        - "links"
+        - "anchors"
+        - "wings"
+        - "barrels"
+        - "floors"
+        - "schedule"
+      properties:
+        places:
+          type: "array"
+          items:
+            "$ref": "#/components/schemas/Place"
+        faculty:
+          type: "object"
+        order:
+          type: "array"
+          items:
+            type: "string"
+        links:
+          "$ref": "#/components/schemas/RouteGraph"
+        anchors:
+          type: "object"
+        wings:
+          type: "object"
+        barrels:
+          type: "object"
+        floors:
+          type: "array"
+          items:
+            type: "integer"
+        schedule:
+          type: "array"
+          items:
+            "$ref": "#/components/schemas/Lesson"
+    Place:
+      type: "object"
+      required:
+        - "id"
+        - "b"
+        - "f"
+        - "type"
+        - "cat"
+      properties:
+        id:
+          type: "string"
+        b:
+          enum:
+            - "A"
+            - "B"
+            - "C"
+            - "D"
+            - "E"
+            - "F"
+            - "G"
+            - "H"
+            - "I"
+        f:
+          type: "integer"
+        type:
+          type: "string"
+        cat:
+          type: "string"
+        code:
+          type: "string"
+        alt:
+          type: "string"
+        barrel:
+          type: "integer"
+        pos:
+          type: "array"
+          items:
+            type: "number"
+        key:
+          type: "integer"
+        hwing:
+          type: "integer"
+        between:
+          type: "integer"
+        icon:
+          type: "string"
+        n:
+          type: "object"
+          required:
+            - "en"
+            - "ru"
+            - "kk"
+          properties:
+            en:
+              type: "string"
+            ru:
+              type: "string"
+            kk:
+              type: "string"
+        kw:
+          type: "string"
+    RouteGraph:
+      type: "object"
+      additionalProperties:
+        type: "array"
+        items:
+          type: "string"
+    Lesson:
+      type: "object"
+      required:
+        - "placeId"
+        - "demo"
+        - "time"
+        - "subject"
+      properties:
+        placeId:
+          type: "string"
+        demo:
+          type: "boolean"
+        time:
+          type: "object"
+          required:
+            - "en"
+            - "ru"
+            - "kk"
+          properties:
+            en:
+              type: "string"
+            ru:
+              type: "string"
+            kk:
+              type: "string"
+        subject:
+          type: "object"
+          required:
+            - "en"
+            - "ru"
+            - "kk"
+          properties:
+            en:
+              type: "string"
+            ru:
+              type: "string"
+            kk:
+              type: "string"
+    Ask:
+      type: "object"
+      required:
+        - "question"
+        - "lang"
+        - "focus"
+        - "here"
+      properties:
+        question:
+          type: "string"
+          minLength: 1
+          maxLength: 1000
+        lang:
+          enum:
+            - "en"
+            - "ru"
+            - "kk"
+        focus:
+          anyOf:
+            - type: "string"
+            - type: "null"
+        here:
+          anyOf:
+            - type: "string"
+            - type: "null"
+    Answer:
+      type: "object"
+      required:
+        - "text"
+        - "content"
+        - "focus"
+        - "here"
+      properties:
+        text:
+          type: "string"
+        content:
+          anyOf:
+            - "$ref": "#/components/schemas/Content"
+            - type: "null"
+        focus:
+          anyOf:
+            - type: "string"
+            - type: "null"
+        here:
+          anyOf:
+            - type: "string"
+            - type: "null"
+    Content:
+      oneOf:
+        - type: "object"
+          required:
+            - "kind"
+            - "items"
+          properties:
+            kind:
+              const: "places"
+            items:
+              type: "array"
+              items:
+                type: "object"
+                required:
+                  - "id"
+                  - "title"
+                  - "detail"
+                properties:
+                  id:
+                    type: "string"
+                  title:
+                    type: "string"
+                  detail:
+                    type: "string"
+        - type: "object"
+          required:
+            - "kind"
+            - "from"
+            - "to"
+            - "path"
+            - "steps"
+            - "ef"
+            - "target"
+            - "isBlock"
+            - "entranceNote"
+          properties:
+            kind:
+              const: "route"
+            from:
+              type: "string"
+            to:
+              type: "string"
+            path:
+              type: "array"
+              items:
+                type: "string"
+            steps:
+              type: "array"
+              items:
+                type: "string"
+            ef:
+              type: "integer"
+            target:
+              type: "string"
+            isBlock:
+              type: "boolean"
+            entranceNote:
+              type: "string"
+    Session:
+      type: "object"
+      required:
+        - "user"
+        - "csrf"
+        - "googleClientId"
+        - "devAuth"
+      properties:
+        user:
+          anyOf:
+            - type: "object"
+              required:
+                - "email"
+              properties:
+                email:
+                  type: "string"
+                  format: "email"
+            - type: "null"
+        csrf:
+          type: "string"
+        googleClientId:
+          anyOf:
+            - type: "string"
+            - type: "null"
+        devAuth:
+          type: "boolean"
+    NewTurn:
+      type: "object"
+      required:
+        - "id"
+        - "createdAt"
+        - "question"
+        - "answer"
+        - "content"
+      properties:
+        id:
+          type: "string"
+        createdAt:
+          type: "integer"
+        question:
+          type: "string"
+        answer:
+          type: "string"
+        content:
+          anyOf:
+            - "$ref": "#/components/schemas/Content"
+            - type: "null"
+        contextLocation:
+          anyOf:
+            - type: "string"
+            - type: "null"
+    Turn:
+      allOf:
+        - "$ref": "#/components/schemas/NewTurn"
+        - type: "object"
+          properties:
+            feedback:
+              "$ref": "#/components/schemas/Rating"
+            feedbackAt:
+              type: "integer"
+    Rating:
+      enum:
+        - "up"
+        - "down"
+    Export:
+      type: "object"
+      required:
+        - "exportedAt"
+        - "user"
+        - "items"
+      properties:
+        exportedAt:
+          type: "string"
+          format: "date-time"
+        user:
+          type: "string"
+        items:
+          type: "array"
+          items:
+            type: "object"
+            required:
+              - "id"
+              - "askedAt"
+              - "ratedAt"
+              - "rating"
+              - "question"
+              - "answer"
+            properties:
+              id:
+                type: "string"
+              askedAt:
+                type: "string"
+                format: "date-time"
+              ratedAt:
+                anyOf:
+                  - type: "string"
+                    format: "date-time"
+                  - type: "null"
+              rating:
+                enum:
+                  - "helpful"
+                  - "not_helpful"
+              question:
+                type: "string"
+              answer:
+                type: "string"
