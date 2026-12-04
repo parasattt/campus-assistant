@@ -5,10 +5,6 @@ import { build } from "vite";
 import { expect } from "vitest";
 import { campusSchema } from "@sdu/shared";
 
-export const legacyHtml = readFileSync(
-  new URL("../../SDU_Navigator.html", import.meta.url),
-  "utf8",
-);
 export const campus = campusSchema.parse(
   JSON.parse(
     readFileSync(
@@ -105,7 +101,6 @@ export async function until(condition: () => boolean, timeout = 3000) {
   expect(condition()).toBe(true);
 }
 export const versions = [
-  ["legacy", async () => browser(legacyHtml, () => {})],
   [
     "v2",
     async () =>

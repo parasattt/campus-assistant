@@ -13,7 +13,7 @@
 
 ## How to run
 
-From `v2`, run `npm install` and `npm run dev`. The web app runs at `http://localhost:5173`. To preview the built app, run `npm run build` and `npm run start -w @sdu/server`, then open `http://localhost:3000`. See the README for Google Cloud and Docker setup.
+From the project root, run `npm install` and `npm run dev`. The web app runs at `http://localhost:5173`. To preview the built app, run `npm run build` and `npm run start -w @sdu/server`, then open `http://localhost:3000`. See the README for Google Cloud and Docker setup.
 
 ## Assumptions and differences
 
