@@ -1,0 +1,14 @@
+services:
+  navigator:
+    build: .
+    environment:
+      NODE_ENV: production
+      AUTH_DOMAIN: ${AUTH_DOMAIN:-sdu.edu.kz}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      DEV_AUTH: "false"
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - navigator-data:/data
+volumes:
+  navigator-data:

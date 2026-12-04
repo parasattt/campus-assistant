@@ -1,0 +1,282 @@
+import { fileURLToPath } from "node:url";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import supertest from "supertest";
+import { answerSchema, campusSchema, campusTools } from "@sdu/shared";
+import { buildApp } from "../apps/server/src/app";
+import { parseEnv } from "../apps/server/src/env";
+
+const clientId = "test.apps.googleusercontent.com";
+const config = parseEnv({
+  NODE_ENV: "test",
+  GOOGLE_CLIENT_ID: clientId,
+  DATABASE_PATH: ":memory:",
+});
+const closers: (() => Promise<void>)[] = [];
+afterEach(async () => {
+  vi.useRealTimers();
+  await Promise.all(closers.splice(0).map((close) => close()));
+});
+
+async function http() {
+  const verify = vi.fn(async (token: string, audience: string) => {
+    const emails: Record<string, string> = {
+      sub: "student@learn.sdu.edu.kz",
+      gmail: "test@gmail.com",
+      lookalike: "test@evilsdu.edu.kz",
+      suffix: "test@sdu.edu.kz.evil.com",
+      b: "b@sdu.edu.kz",
+    };
+    return {
+      sub: token,
+      aud: token === "audience" ? "another-client" : audience,
+      email: emails[token] ?? "a@sdu.edu.kz",
+      email_verified: token !== "unverified",
+      hd: token === "hd" ? "sdu.edu.kz.evil.com" : undefined,
+    };
+  });
+  const app = await buildApp(config, verify, null);
+  await app.ready();
+  closers.push(() => app.close());
+  return {
+    app,
+    verify,
+    request: supertest(app.server),
+    agent: () => supertest.agent(app.server),
+  };
+}
+
+type Agent = ReturnType<Awaited<ReturnType<typeof http>>["agent"]>;
+async function signIn(agent: Agent, credential: string) {
+  const me = await agent.get("/api/v1/me").expect(200);
+  return agent
+    .post("/api/v1/auth/google")
+    .set("x-csrf-token", me.body.csrf)
+    .send({ credential });
+}
+
+it("serves HTML, JavaScript and API JSON explicitly as UTF-8", async () => {
+  const app = await buildApp(
+    config,
+    async () => undefined,
+    fileURLToPath(new URL("../apps/web", import.meta.url)),
+  );
+  closers.push(() => app.close());
+
+  const html = await app.inject("/");
+  expect(html.statusCode).toBe(200);
+  expect(html.headers["content-type"]).toBe("text/html; charset=utf-8");
+  expect(html.body).toContain('<meta charset="utf-8">');
+
+  const worker = await app.inject("/src/pwa/worker.js");
+  expect(worker.statusCode).toBe(200);
+  expect(worker.headers["content-type"]).toBe(
+    "application/javascript; charset=utf-8",
+  );
+
+  const manifest = await app.inject("/public/manifest.webmanifest");
+  expect(manifest.statusCode).toBe(200);
+  expect(manifest.headers["content-type"]).toBe(
+    "application/manifest+json; charset=utf-8",
+  );
+
+  const campus = await app.inject("/api/v1/campus");
+  expect(campus.statusCode).toBe(200);
+  expect(campus.headers["content-type"]).toBe(
+    "application/json; charset=utf-8",
+  );
+  expect(campus.body).toContain(
+    "SDU \u043a\u0456\u0442\u0430\u043f\u0445\u0430\u043d\u0430\u0441\u044b",
+  );
+});
+
+describe("account sessions", () => {
+  it("disables development authentication in production and marks cookies Secure", async () => {
+    expect(() =>
+      parseEnv({ NODE_ENV: "production", DEV_AUTH: "true" }),
+    ).toThrow("DEV_AUTH");
+    const app = await buildApp(
+      { ...config, production: true },
+      async () => undefined,
+      null,
+    );
+    closers.push(() => app.close());
+    const me = await app.inject("/api/v1/me");
+    expect(String(me.headers["set-cookie"])).toMatch(
+      /__Host-sdu-csrf=.*HttpOnly; Secure; SameSite=Lax/,
+    );
+  });
+  it("verifies a valid student and accepts a university subdomain", async () => {
+    const { agent, verify } = await http();
+    const first = await signIn(agent(), "a");
+    expect(first.status).toBe(200);
+    expect(first.body.user.email).toBe("a@sdu.edu.kz");
+    expect(String(first.headers["set-cookie"])).toMatch(
+      /HttpOnly.*SameSite=Lax/,
+    );
+    expect(verify).toHaveBeenCalledWith("a", clientId);
+    const sub = await signIn(agent(), "sub");
+    expect(sub.status).toBe(200);
+    expect(sub.body.user.email).toBe("student@learn.sdu.edu.kz");
+  });
+  it.each([
+    ["audience", 401],
+    ["unverified", 401],
+    ["gmail", 403],
+    ["lookalike", 403],
+    ["suffix", 403],
+    ["hd", 403],
+  ])("rejects %s", async (token, status) => {
+    const { agent } = await http();
+    expect((await signIn(agent(), token)).status).toBe(status);
+  });
+  it("requires the CSRF token, expires sessions, and revokes a session on logout", async () => {
+    const { agent, request } = await http();
+    const a = agent();
+    await a.post("/api/v1/auth/google").send({ credential: "a" }).expect(403);
+    const login = await signIn(a, "a");
+    const raw = String(login.headers["set-cookie"][0]).split(";")[0];
+    await a.put("/api/v1/me/favorites").send(["D218"]).expect(403);
+    await a
+      .post("/api/v1/auth/logout")
+      .set("x-csrf-token", login.body.csrf)
+      .expect(200);
+    await request.get("/api/v1/me/favorites").set("cookie", raw).expect(401);
+    const next = await signIn(a, "a");
+    const nextRaw = String(next.headers["set-cookie"][0]).split(";")[0];
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(Date.now() + 8 * 24 * 60 * 60 * 1000);
+    const me = await request
+      .get("/api/v1/me")
+      .set("cookie", nextRaw)
+      .expect(200);
+    expect(me.body.user).toBeNull();
+  });
+  it("rate-limits repeated authentication requests", async () => {
+    const { agent } = await http();
+    const a = agent();
+    const me = await a.get("/api/v1/me").expect(200);
+    for (let attempt = 0; attempt < 8; attempt++)
+      await a
+        .post("/api/v1/auth/google")
+        .set("x-csrf-token", me.body.csrf)
+        .send({ credential: "gmail" })
+        .expect(403);
+    await a
+      .post("/api/v1/auth/google")
+      .set("x-csrf-token", me.body.csrf)
+      .send({ credential: "gmail" })
+      .expect(429);
+  });
+  it("refuses development sign-in in production", () => {
+    expect(() =>
+      parseEnv({ DEV_AUTH: "true", NODE_ENV: "production" }),
+    ).toThrow(/DEV_AUTH/);
+  });
+});
+
+it("isolates favorites, turns and export, and supports setting, changing and removing feedback", async () => {
+  const { agent } = await http();
+  const a = agent(),
+    b = agent();
+  const sa = (await signIn(a, "a")).body.csrf,
+    sb = (await signIn(b, "b")).body.csrf;
+  const path = "/api/v1/me/chat-turns";
+  const rate = (id: string) => path + "/" + id + "/feedback";
+  const turn = {
+    id: "turn-a",
+    createdAt: 1000,
+    question: "Where is D218?",
+    answer: "In Block D",
+    content: null,
+    contextLocation: "D218",
+  };
+  await a
+    .put("/api/v1/me/favorites")
+    .set("x-csrf-token", sa)
+    .send(["D218"])
+    .expect(200, ["D218"]);
+  await b.get("/api/v1/me/favorites").expect(200, []);
+  await a.post(path).set("x-csrf-token", sa).send(turn).expect(201);
+  await a.post(path).set("x-csrf-token", sa).send(turn).expect(200);
+  await a
+    .post(path)
+    .set("x-csrf-token", sa)
+    .send({ ...turn, answer: "Different" })
+    .expect(409);
+  await b.get(path).expect(200, []);
+  await b
+    .put(rate(turn.id))
+    .set("x-csrf-token", sb)
+    .send({ rating: "up" })
+    .expect(404);
+  await b
+    .post(path)
+    .set("x-csrf-token", sb)
+    .send({ ...turn, id: "turn-b" })
+    .expect(201);
+  await b
+    .put(rate("turn-b"))
+    .set("x-csrf-token", sb)
+    .send({ rating: "up" })
+    .expect(204);
+  for (const [rating, exported] of [
+    ["up", "helpful"],
+    ["down", "not_helpful"],
+  ]) {
+    await a
+      .put(rate(turn.id))
+      .set("x-csrf-token", sa)
+      .send({ rating })
+      .expect(204);
+    const result = await a.get("/api/v1/feedback/export").expect(200);
+    expect(result.body).toMatchObject({
+      user: "a@sdu.edu.kz",
+      items: [{ id: "turn-a", rating: exported }],
+    });
+    expect(result.body.items).toHaveLength(1);
+  }
+  await a.delete(rate(turn.id)).set("x-csrf-token", sa).expect(204);
+  expect(
+    (await a.get("/api/v1/feedback/export").expect(200)).body.items,
+  ).toEqual([]);
+  await a.delete(path).set("x-csrf-token", sa).expect(204);
+  await a.get(path).expect(200, []);
+  expect(
+    (await b.get("/api/v1/feedback/export").expect(200)).body.items,
+  ).toHaveLength(1);
+});
+
+it("serves seeded campus data and answers exactly like the offline assistant", async () => {
+  const { request } = await http();
+  await request.get("/api/v1/health").expect(200, { status: "ok" });
+  const campus = campusSchema.parse(
+    (await request.get("/api/v1/campus").expect(200)).body,
+  );
+  await request.get("/api/v1/places/D218").expect(
+    200,
+    campus.places.find((place) => place.id === "D218")!,
+  );
+  await request.get("/api/v1/floors").expect(200, campus.floors);
+  await request.get("/api/v1/routes").expect(200, campus.links);
+  await request.get("/api/v1/schedule").expect(200, campus.schedule);
+  for (const [lang, first, second] of [
+    ["en", "Where is D218?", "What floor is it on?"],
+    ["ru", "Где D218?", "На каком этаже это?"],
+    ["kk", "D218 қайда?", "Ол қай қабатта?"],
+  ] as const) {
+    const tool = campusTools(campus, lang);
+    let focus: string | null = null;
+    let here: string | null = null;
+    for (const question of [first, second]) {
+      const input = { lang, question, focus, here };
+      const response = await request
+        .post("/api/v1/assistant/ask")
+        .send(input)
+        .expect(200);
+      const answer = answerSchema.parse(response.body);
+      expect(answer).toEqual(tool.ask(input));
+      focus = answer.focus;
+      here = answer.here;
+    }
+  }
+});

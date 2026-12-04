@@ -1,0 +1,13 @@
+{
+  "name": "@sdu/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host localhost",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@sdu/shared": "*",
+    "zod": "^4.1.0"
+  }
+}

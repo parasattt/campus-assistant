@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SDU Navigator</title>
+<meta name="theme-color" content="#17807E">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-192.png">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></g></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.3.9-4.55 4.44 1.08 6.27L12 17.35l-5.63 2.96 1.08-6.27L2.9 9.6l6.3-.9z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></g></symbol>
+    <symbol id="i-places" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3"/><circle cx="4.5" cy="12" r="1.3"/><circle cx="4.5" cy="18" r="1.3"/></g></symbol>
+    <symbol id="i-ask" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01" stroke-linecap="round" stroke-width="2.6"/></g></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3.5 5.5c3-1.4 5.7-1.4 8.5.3v13.4c-2.8-1.7-5.5-1.7-8.5-.3zM20.5 5.5c-3-1.4-5.7-1.4-8.5.3v13.4c2.8-1.7 5.5-1.7 8.5-.3z"/></g></symbol>
+    <symbol id="i-cup" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16M8.5 3.5v2.5M12.5 3.5v2.5"/></g></symbol>
+    <symbol id="i-food" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v6a2.5 2.5 0 0 0 5 0V3M7.5 3v18M17 21V3c-2.3 1.3-3.5 3.6-3.5 7 0 2.2 1.2 3.5 3.5 3.5"/></g></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4.5v15M4.5 12h15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9a13 13 0 0 1 18 0M6.5 12.5a8 8 0 0 1 11 0M9.8 16a3.4 3.4 0 0 1 4.4 0"/><circle cx="12" cy="19.2" r=".6" stroke-width="2.4"/></g></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 10.5V17M12 7h.01"/><circle cx="12" cy="12" r="9" stroke-width="2"/></g></symbol>
+    <symbol id="i-hanger" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6.5a2 2 0 1 1 2 2v1.5L3 16.5V18h18v-1.5l-9-6.5"/></g></symbol>
+    <symbol id="i-door" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3.5h5.5v17H14M3.5 12H14M10 8l4 4-4 4"/></g></symbol>
+    <symbol id="i-hall" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9.5 12 4l9 5.5M5 20.5V10M19 20.5V10M9.5 20.5V13M14.5 20.5V13M3 20.5h18"/></g></symbol>
+    <symbol id="i-tennis" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9.5" cy="9.5" r="6"/><path d="m14 14 6.5 6.5"/><circle cx="19" cy="6" r="1.2"/></g></symbol>
+    <symbol id="i-shop" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 8h14l-1.2 12.5H6.2z"/><path d="M9 10V7a3 3 0 0 1 6 0v3" stroke-linecap="round"/></g></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.4A4.1 4.1 0 0 1 12 7.3a4.1 4.1 0 0 1 7.5 2.3C19.5 15.4 12 20 12 20z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-room" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3.5 4.5h17v11h-17zM12 15.5v4M8 19.5h8"/></g></symbol>
+    <symbol id="i-lecture" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 19c2.5-7 15.5-7 18 0M7 19c1.6-3.8 8.4-3.8 10 0"/><circle cx="12" cy="6" r="2"/></g></symbol>
+    <symbol id="i-blocks" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M10 3h4v18h-4zM3 6h7v4H3zM3 14h7v4H3zM14 9h7v6h-7z"/></g></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.2"/><path d="M8.2 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/><path d="m14 3.5 2.5 2.5L14 8.5"/></g></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></g></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z" fill="currentColor"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 21s-6.5-6.2-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.2"/></g></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></g></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-in" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-fit" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></g></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01" stroke-width="2.4"/></g></symbol>
+    <symbol id="i-stairs" viewBox="0 0 24 24"><path d="M3 20h5v-5h5v-5h5V5h3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></g></symbol>
+    <symbol id="i-thumbup" viewBox="0 0 24 24"><path d="M7 10v12M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-thumbdown" viewBox="0 0 24 24"><path d="M17 14V2M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-spine" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 2.5v19"/><path d="M12 6H5M12 11H5M12 16H5M12 13.5h6" stroke-width="2"/></g><circle cx="12" cy="21" r="2.2" fill="currentColor"/></symbol>
+  </defs>
+</svg>
+
+<div id="app">
+  <nav id="rail" aria-label="Main">
+    <div class="mark" aria-hidden="true"><img alt="" src="/sdu.png"></div>
+    <button class="tab" data-act="tab" data-tab="search"><svg class="ico"><use href="#i-search"/></svg><span data-t="tab_search"></span></button>
+    <button class="tab" data-act="tab" data-tab="map"><svg class="ico"><use href="#i-map"/></svg><span data-t="tab_map"></span></button>
+    <button class="tab" data-act="tab" data-tab="places"><svg class="ico"><use href="#i-places"/></svg><span data-t="tab_places"></span></button>
+    <button class="tab" data-act="tab" data-tab="favorites"><svg class="ico" fill="none"><use href="#i-star"/></svg><span data-t="tab_favorites"></span></button>
+    <button class="tab" data-act="tab" data-tab="ask"><svg class="ico"><use href="#i-ask"/></svg><span data-t="tab_ask"></span></button>
+  </nav>
+
+  <aside id="panel">
+    <div class="topbar">
+      <div class="brand">SDU Navigator<small data-t="tagline"></small></div>
+      <div class="seg" role="group" aria-label="Language" id="langseg">
+        <button data-act="lang" data-lang="kk">ҚАЗ</button>
+        <button data-act="lang" data-lang="ru">РУС</button>
+        <button data-act="lang" data-lang="en">ENG</button>
+      </div>
+      <button class="iconbtn" data-act="theme" id="themebtn" data-ta="theme"><svg class="ico"><use href="#i-moon"/></svg></button>
+      <button class="iconbtn" data-act="account" id="acctbtn" aria-label="Account"><svg class="ico"><use href="#i-user"/></svg></button>
+    </div>
+
+    <!-- SEARCH -->
+    <section class="view" id="v-search">
+      <h1 data-t="hello"></h1>
+      <div class="search">
+        <svg class="ico"><use href="#i-search"/></svg>
+        <input id="q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" data-tp="ph_search" data-ta="ph_search" aria-describedby="qhint" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="q-suggestions">
+        <button class="x" id="qclear" data-act="qclear" data-ta="clear_q" hidden><svg class="ico" style="position:static;transform:none"><use href="#i-x"/></svg></button>
+        <div class="sugg search-sugg" id="q-popup" hidden><div id="q-suggestions" role="listbox" data-ta="suggestions"></div><div class="sugg-empty" id="q-suggest-empty" hidden></div></div>
+        <span class="sr" id="q-suggest-status" role="status" aria-live="polite"></span>
+      </div>
+      <div class="chips" id="quick"></div>
+      <div id="results" hidden></div>
+      <div id="home" style="display:flex;flex-direction:column;gap:18px">
+        <div class="card next" id="nextcard"></div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <h2 data-t="offline_routes_title"></h2>
+          <div class="note" id="offline-status" role="status"></div>
+          <div id="cached-routes"></div>
+          <div class="note warn" id="cached-routes-warning" role="alert" hidden></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <h2 data-t="spine_title"></h2>
+          <p class="sub" style="margin:0" data-t="spine_sub" id="qhint"></p>
+          <ul class="metro card" id="spine" style="padding:8px 8px 8px 4px"></ul>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px" id="recentwrap" hidden>
+          <div class="row between"><h2 data-t="recent"></h2><button class="btn ghost sm" data-act="recent-clear" data-t="clear"></button></div>
+          <ul class="list" id="recent"></ul>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <h2 data-t="popular"></h2>
+          <ul class="list" id="popular"></ul>
+        </div>
+        <p class="foot" data-t="data_note"></p>
+      </div>
+    </section>
+
+    <!-- MAP (panel side, desktop) -->
+    <section class="view" id="v-map" hidden>
+      <div><h1 data-t="map_title"></h1><p class="sub" data-t="map_sub"></p></div>
+      <ul class="metro card" id="spine2" style="padding:8px 8px 8px 4px"></ul>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <h2 data-t="legend"></h2>
+        <div class="fl" id="legend"></div>
+      </div>
+      <p class="foot" data-t="data_note"></p>
+    </section>
+
+    <!-- PLACES -->
+    <section class="view" id="v-places" hidden>
+      <div><h1 data-t="places_title"></h1><p class="sub" data-t="places_sub"></p></div>
+      <div class="filters" id="cats" role="group"></div>
+      <input class="small-input" id="pf" type="search" autocomplete="off" data-tp="filter_ph">
+      <div class="count" id="pcount" aria-live="polite"></div>
+      <div id="plist" style="display:flex;flex-direction:column;gap:8px"></div>
+    </section>
+
+    <!-- FAVORITES -->
+    <section class="view" id="v-favorites" hidden>
+      <div><h1 data-t="favorites_title"></h1><p class="sub" data-t="favorites_sub"></p></div>
+      <div class="note warn" id="favorites-warning" role="status" hidden></div>
+      <div id="favorites" aria-live="polite"></div>
+    </section>
+
+    <!-- ASK -->
+    <section class="view" id="v-ask" hidden>
+      <div><h1 data-t="ask_title"></h1><p class="sub" data-t="ask_sub"></p><p class="sub" data-t="chat_context_hint"></p></div>
+      <div class="note" id="chat-storage-status" role="status"></div>
+      <div class="thread" id="thread" role="log" aria-live="polite"></div>
+      <div class="askbar">
+        <div class="chips" id="askex"></div>
+        <form class="askform" id="askform">
+          <input id="askq" autocomplete="off" data-tp="ask_ph" aria-label="Message">
+          <button class="btn primary" type="submit" data-t="send"></button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ACCOUNT -->
+    <section class="view" id="v-account" hidden>
+      <button class="back" data-act="account-back"><svg class="ico"><use href="#i-back"/></svg><span data-t="back"></span></button>
+      <div><h1 data-t="acct_title" style="margin-top:-6px"></h1><p class="sub" id="acct-sub"></p></div>
+      <div class="acct-form" id="loginform">
+        <div id="google-button"></div>
+        <form id="dev-auth" class="acct-form" hidden>
+          <input id="dev-email" type="email" aria-label="Email" data-ta="acct_email" required>
+          <button class="btn" id="dev-signin" type="submit" data-t="acct_dev"></button>
+        </form>
+      </div>
+      <p class="note warn" id="acct-err" role="alert" hidden></p>
+      <div class="acct-card" id="acct-in" hidden>
+        <b id="acct-who"></b>
+        <span class="sub" style="margin:0" id="acct-data"></span>
+        <div class="acts"><button class="btn" type="button" data-act="signout" data-t="acct_signout"></button></div>
+      </div>
+      <div class="acct-card" id="acct-fb">
+        <b data-t="fb_section"></b>
+        <span class="sub" style="margin:0" id="acct-fb-sum"></span>
+        <div class="acts"><button class="btn sm" type="button" data-act="fb-export" id="fb-export" data-t="fb_export"></button></div>
+      </div>
+    </section>
+
+    <!-- ROUTE -->
+    <section class="view" id="v-route" hidden>
+      <button class="back" data-act="route-back"><svg class="ico"><use href="#i-back"/></svg><span data-t="back"></span></button>
+      <h1 data-t="route_title" style="margin-top:-6px"></h1>
+      <div class="rform">
+        <div class="rfield from"><label for="rf" data-t="from"></label><i></i><input id="rf" autocomplete="off"><div class="sugg" hidden></div></div>
+        <button class="swap" data-act="swap" data-ta="swap"><svg class="ico"><use href="#i-swap"/></svg></button>
+        <div class="rfield to"><label for="rt" data-t="to"></label><i></i><input id="rt" autocomplete="off"><div class="sugg" hidden></div></div>
+      </div>
+      <div id="rout" style="display:flex;flex-direction:column;gap:16px"></div>
+    </section>
+  </aside>
+
+  <main id="mapwrap" class="map-opening">
+    <svg id="map" role="img" aria-label="SDU campus map" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="floors">
+      <div class="seg" role="group" aria-label="Floor" id="floorseg">
+        <button data-act="floor" data-f="1">1F</button><button data-act="floor" data-f="2">2F</button><button data-act="floor" data-f="3">3F</button>
+      </div>
+      <div class="mapnote" id="floornote" hidden></div>
+    </div>
+    <div class="mapctl">
+      <button data-act="zin" data-ta="zoom_in"><svg class="ico"><use href="#i-in"/></svg></button>
+      <button data-act="zout" data-ta="zoom_out"><svg class="ico"><use href="#i-out"/></svg></button>
+      <button data-act="zfit" data-ta="reset"><svg class="ico"><use href="#i-fit"/></svg></button>
+    </div>
+    <div class="sheet" id="sheet" hidden>
+      <div class="grabzone" id="grab"><button type="button" class="grab" id="sheet-handle" data-act="sheet-toggle" aria-controls="sheet-b" aria-expanded="true"></button>
+        <div class="sheet-h"><div class="ttl" id="sheet-t"></div><div id="sheet-fav"></div><button class="iconbtn" data-act="sheet-close" data-ta="close"><svg class="ico"><use href="#i-x"/></svg></button></div>
+      </div>
+      <div class="sheet-b" id="sheet-b"></div>
+    </div>
+  </main>
+</div>
+
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
