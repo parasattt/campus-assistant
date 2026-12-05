@@ -348,8 +348,10 @@ export function createPlaces({
     const L = [
       ["door", "--bC", "leg_entr", "c-entrance"],
       ["lecture", "--barrel", "leg_barrel", "D117"],
+      ["book", "--lib", "leg_study", "study-barrel-a"],
       ["book", "--lib", "leg_lib", "b-lib"],
       ["plus", "--pink", "leg_med", "g-medical"],
+      ["heart", "--accent", "leg_relax", "h-relax"],
       ["info", "--bC", "leg_info", "c-info"],
     ];
     $("#legend").innerHTML = L.map(

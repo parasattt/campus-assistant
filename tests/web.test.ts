@@ -498,16 +498,28 @@ describe("Sprint 6 browser scenarios", () => {
     ).toBe(false);
     expect(d.querySelector("#sheet-b")?.textContent).toContain("D218");
 
-    // Switch to 3F -> Block D updates to 3F rooms and barrels reflect no 3F barrel halls
+    // Switch to 3F -> Block D updates to 3F rooms and barrels switch to 3F study areas (A3-D3)
     click(browser, '#floorseg [data-act="floor"][data-f="3"]');
     expect(d.querySelector("#sheet-b")?.textContent).toContain("D301");
     expect(
       d
         .querySelector('#map [data-act="barrel"][data-n="1"]')
-        ?.classList.contains("floor-empty"),
+        ?.classList.contains("barrel-study"),
     ).toBe(true);
+    expect(
+      Array.from(d.querySelectorAll("#map .barrel-t")).map(
+        (el) => el.textContent,
+      ),
+    ).toEqual(["A3", "B3", "C3", "D3"]);
 
-    // Open a room from the block sheet -> renders room-code decoder
+    // Clicking barrel 1 on 3F opens Study Area (above Barrel A)
+    click(browser, '#map [data-act="barrel"][data-n="1"]');
+    expect(d.querySelector("#sheet-t")?.textContent).toContain(
+      "Study Area (above Barrel A)",
+    );
+
+    // Re-open Block D on 3F and open a room from the block sheet -> renders room-code decoder
+    click(browser, '#map [data-act="block"][data-b="D"]');
     click(browser, '#sheet-b [data-act="open"][data-id="D301"]');
     expect(d.querySelector("#sheet-t")?.textContent).toContain("D301");
     expect(d.querySelector("#sheet-b .dec")?.textContent).toContain("D");
@@ -603,6 +615,19 @@ describe("Sprint 6 browser scenarios", () => {
         .querySelector('#map [data-act="poi"][data-id="h-relax"]')
         ?.classList.contains("poi-dim"),
     ).toBe(false);
+
+    // Map legend includes Relax Room and 3F barrel study areas
+    click(browser, '[data-tab="map"]');
+    expect(d.querySelector('#legend [data-id="h-relax"]')).toBeTruthy();
+    expect(d.querySelector('#legend [data-id="study-barrel-a"]')).toBeTruthy();
+
+    // Route from Main Entrance to D101 follows central corridor C -> D then turns left into Block D hallway
+    click(browser, '#map [data-act="block"][data-b="D"]');
+    click(browser, '#floorseg [data-act="floor"][data-f="1"]');
+    click(browser, '#map .room-hit[data-id="D101"]');
+    click(browser, '#sheet-b [data-act="route"][data-id="D101"]');
+    const routePath = d.querySelector("#map .route-line")?.getAttribute("d");
+    expect(routePath).toBe("M414 852 L336 800 L316 680 L288 678 L288 702");
 
     expect(browser.errors).toEqual([]);
   });

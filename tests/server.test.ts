@@ -419,4 +419,17 @@ it("MAP-QT1 serves 2D map geometry, floors, blocks, barrels, and multi-floor pla
     hwing: 1,
     type: "service",
   });
+  for (const [id, barrel] of [
+    ["study-barrel-a", 1],
+    ["study-barrel-b", 2],
+    ["study-barrel-c", 3],
+    ["study-barrel-d", 4],
+  ] as const) {
+    expect(byId[id], id).toMatchObject({
+      f: 3,
+      cat: "study",
+      barrel,
+      type: "service",
+    });
+  }
 });

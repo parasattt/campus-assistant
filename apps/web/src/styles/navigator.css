@@ -1391,6 +1391,12 @@ button.st:hover {
 .barrel-t.floor-empty {
   opacity: 0.45;
 }
+.barrel.barrel-study {
+  fill: var(--lib);
+}
+.barrel-t.barrel-study-t {
+  fill: #ffffff;
+}
 .route-line {
   fill: none;
   stroke: var(--route);

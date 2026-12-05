@@ -196,6 +196,8 @@
   "leg_lib": "Library",
   "leg_med": "Medical Center",
   "leg_info": "Info desk, Wi-Fi, wardrobe",
+  "leg_relax": "Relax Room (Block H, 3F)",
+  "leg_study": "Study areas above Barrels A–D (3F)",
   "leg_food": "Canteen area",
   "st_sub_C": "Main entrance · Info desk · Wi-Fi",
   "st_sub_A": "Assembly Hall",

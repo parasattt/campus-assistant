@@ -828,7 +828,7 @@ export function campusTools(campus: Campus, lang: Language) {
   > = {
     coffee: (l) => l.type === "cafe",
     food: (l) => l.type === "canteen" || l.type === "cafe",
-    study: (l) => l.id === "b-lib" || l.id === "c-wifi",
+    study: (l) => l.cat === "study" || l.id === "c-wifi",
     health: (l) => l.cat === "health",
     shop: (l) => l.type === "shop",
     sport: (l) => l.cat === "sport",

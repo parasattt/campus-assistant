@@ -921,9 +921,7 @@ export async function mountNavigator(
         break;
       case "barrel": {
         const n = Number(a.dataset.n);
-        const l = LOC.find(
-          (x) => x.barrel === n && x.f === (S.floor === 1 ? 1 : 2),
-        );
+        const l = LOC.find((x) => x.barrel === n && x.f === S.floor);
         if (l) showOnMap(l.id);
         break;
       }

@@ -137,16 +137,21 @@ export function createMap({
         s += `<g class="room-hit${sel?.id === l.id ? " active" : ""}" data-act="open" data-id="${l.id}" role="button" tabindex="0" aria-label="${esc(nameOf(l))}"><rect x="${rx - w / 2}" y="${ry - h / 2}" width="${w}" height="${h}" rx="3"/><text x="${rx}" y="${ry}">${esc((l.code ?? "").slice(1))}</text></g>`;
       }
     }
-    // barrels with floor-aware lecture hall labels (A1/A2 through D1/D2)
+    // barrels: 1F/2F round lecture halls (A1-D1, A2-D2), 3F study areas above each barrel
     const bl: Record<string, string> = { 1: "A", 2: "B", 3: "C", 4: "D" };
     for (const k in BARREL) {
       const [x, y] = BARREL[k];
       const r = k === "2" ? 20 : k === "4" ? 22 : 26;
-      const hallLabel = S.floor <= 2 ? `${bl[k]}${S.floor}` : bl[k];
-      const ariaHall =
-        S.floor <= 2 ? `${bl[k]}${S.floor}` : `${bl[k]}1 / ${bl[k]}2`;
-      const barrelCls = S.floor > 2 ? "barrel floor-empty" : "barrel";
-      s += `<circle class="${barrelCls}" cx="${x}" cy="${y}" r="${r}" data-act="barrel" data-n="${k}" role="button" tabindex="0" aria-label="${esc(t("t_lecture_hall"))} ${ariaHall}"/><text class="barrel-t${S.floor > 2 ? " floor-empty" : ""}" x="${x}" y="${y}">${hallLabel}</text>`;
+      const isStudyFloor = S.floor === 3;
+      const studyPlace = isStudyFloor
+        ? LOC.find((l) => l.barrel === Number(k) && l.f === 3)
+        : null;
+      const hallLabel = `${bl[k]}${S.floor}`;
+      const ariaLabel = studyPlace
+        ? nameOf(studyPlace)
+        : `${t("t_lecture_hall")} ${hallLabel}`;
+      const barrelCls = isStudyFloor ? "barrel barrel-study" : "barrel";
+      s += `<circle class="${barrelCls}" cx="${x}" cy="${y}" r="${r}" data-act="barrel" data-n="${k}" role="button" tabindex="0" aria-label="${esc(ariaLabel)}"/><text class="barrel-t${isStudyFloor ? " barrel-study-t" : ""}" x="${x}" y="${y}">${hallLabel}</text>`;
     }
     // Wi-Fi rings
     s += `<g opacity=".8"><circle cx="342" cy="825" r="22" fill="none" stroke="#5A55C9" stroke-width="3"/><circle cx="342" cy="825" r="15" fill="none" stroke="#5A55C9" stroke-width="3"/></g>`;
@@ -182,7 +187,12 @@ export function createMap({
     });
     // POIs with verified map positions (floor-aware)
     for (const l of LOC) {
-      if (!l.pos || l.type === "lecture_hall" || l.type === "classroom")
+      if (
+        !l.pos ||
+        l.type === "lecture_hall" ||
+        l.type === "classroom" ||
+        l.barrel
+      )
         continue;
       const [x, y] = l.pos;
       const c =
@@ -200,19 +210,48 @@ export function createMap({
       const poiCls = l.f === S.floor ? "poi" : "poi poi-dim";
       s += `<g class="${poiCls}" data-act="poi" data-id="${l.id}" role="button" tabindex="0" aria-label="${esc(nameOf(l))}" transform="translate(${x} ${y})"><circle r="10" fill="${c}"/><use href="#i-${l.icon}" x="-6.5" y="-6.5" width="13" height="13" style="color:#fff"/></g>`;
     }
-    // route
+    // route: follow the main central corridor first, then turn into the destination block hallway
+    const HALL_Y: Partial<Record<Block, number>> = {
+      D: 678,
+      E: 535,
+      F: 393,
+      G: 251,
+      H: 110,
+    };
+    const isLeftWingRoom = (l: Place) =>
+      l.type === "classroom" && !l.hwing && l.b in HALL_Y;
     if (S.routeRes && !S.routeRes.same && S.showRoute) {
       const R = S.routeRes;
       const pts: Point[] = [];
+      const pushPt = (p: Point | undefined) => {
+        if (!p) return;
+        const prev = pts[pts.length - 1];
+        if (!prev || Math.hypot(prev[0] - p[0], prev[1] - p[1]) > 1)
+          pts.push(p);
+      };
       const fp = ptOf(R.from);
-      pts.push(fp);
-      R.path.forEach((b, i) => {
-        if (i === 0) return;
-        if (i === R.path.length - 1 && R.to.pos) return;
-        pts.push(ANCH[b]);
-      });
       const tp = ptOf(R.to);
-      if (tp) pts.push(tp);
+      pushPt(fp);
+      if (R.from.b === R.to.b) {
+        const hy = HALL_Y[R.from.b];
+        if (
+          hy !== undefined &&
+          (isLeftWingRoom(R.from) || isLeftWingRoom(R.to))
+        ) {
+          if (isLeftWingRoom(R.from)) pushPt([fp[0], hy]);
+          else pushPt(ANCH[R.from.b]);
+          if (isLeftWingRoom(R.to)) pushPt([tp[0], hy]);
+          else pushPt(ANCH[R.to.b]);
+        }
+      } else {
+        if (isLeftWingRoom(R.from)) pushPt([fp[0], HALL_Y[R.from.b]!]);
+        else if (R.from.barrel) pushPt([325, fp[1]]);
+        const corridorBlocks = R.to.barrel ? R.path.slice(0, -1) : R.path;
+        for (const b of corridorBlocks) pushPt(ANCH[b]);
+        if (R.to.barrel) pushPt([325, tp[1]]);
+        else if (isLeftWingRoom(R.to)) pushPt([tp[0], HALL_Y[R.to.b]!]);
+      }
+      pushPt(tp);
       const d =
         "M" +
         pts

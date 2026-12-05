@@ -148,6 +148,66 @@
       "id": "D214"
     },
     {
+      "id": "study-barrel-a",
+      "b": "D",
+      "f": 3,
+      "type": "service",
+      "cat": "study",
+      "barrel": 1,
+      "pos": [
+        369,
+        712
+      ],
+      "icon": "book",
+      "key": 1,
+      "n": {
+        "en": "Study Area (above Barrel A)",
+        "ru": "Зона для учёбы (над залом A)",
+        "kk": "Оқу аймағы (A залының үстінде)"
+      },
+      "kw": "study area space zone barrel a a1 a2 a3 coworking desk quiet read оқу аймағы сабақ оқу бочка үстінде зона для учебы учёба коворкинг"
+    },
+    {
+      "id": "study-barrel-b",
+      "b": "D",
+      "f": 3,
+      "type": "service",
+      "cat": "study",
+      "barrel": 2,
+      "pos": [
+        345,
+        660
+      ],
+      "icon": "book",
+      "key": 1,
+      "n": {
+        "en": "Study Area (above Barrel B)",
+        "ru": "Зона для учёбы (над залом B)",
+        "kk": "Оқу аймағы (B залының үстінде)"
+      },
+      "kw": "study area space zone barrel b b1 b2 b3 coworking desk quiet read оқу аймағы сабақ оқу бочка үстінде зона для учебы учёба коворкинг"
+    },
+    {
+      "id": "study-barrel-c",
+      "b": "D",
+      "f": 3,
+      "type": "service",
+      "cat": "study",
+      "barrel": 3,
+      "pos": [
+        369,
+        605
+      ],
+      "icon": "book",
+      "key": 1,
+      "n": {
+        "en": "Study Area (above Barrel C)",
+        "ru": "Зона для учёбы (над залом C)",
+        "kk": "Оқу аймағы (C залының үстінде)"
+      },
+      "kw": "study area space zone barrel c c1 c2 c3 coworking desk quiet read оқу аймағы сабақ оқу бочка үстінде зона для учебы учёба коворкинг"
+    },
+    {
       "b": "E",
       "f": 1,
       "code": "E117",
@@ -174,6 +234,26 @@
         527
       ],
       "id": "E221"
+    },
+    {
+      "id": "study-barrel-d",
+      "b": "E",
+      "f": 3,
+      "type": "service",
+      "cat": "study",
+      "barrel": 4,
+      "pos": [
+        345,
+        527
+      ],
+      "icon": "book",
+      "key": 1,
+      "n": {
+        "en": "Study Area (above Barrel D)",
+        "ru": "Зона для учёбы (над залом D)",
+        "kk": "Оқу аймағы (D залының үстінде)"
+      },
+      "kw": "study area space zone barrel d d1 d2 d3 coworking desk quiet read оқу аймағы сабақ оқу бочка үстінде зона для учебы учёба коворкинг"
     },
     {
       "id": "D101",
