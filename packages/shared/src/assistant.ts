@@ -12,6 +12,7 @@ import { translate, translatedList } from "./i18n";
 type Block = Place["b"];
 type Draft = {
   text: string;
+  none?: true;
   content?: AnswerContent | null;
   focusId?: string | null;
   here?: string;
@@ -845,7 +846,7 @@ export function campusTools(campus: Campus, lang: Language) {
         text: r.length === 1 ? t("bot_one") : t("bot_found"),
         content: { kind: "places", items: r.map((l) => placeSnapshot(l)) },
       };
-    return { text: t("bot_none") };
+    return { text: t("bot_none"), none: true };
   }
   function routeAnswer(a: Place, b: Place, fromEntrance: boolean): Draft {
     const R = route(a, b);
@@ -867,8 +868,7 @@ export function campusTools(campus: Campus, lang: Language) {
       },
     };
   }
-  function ask(input: AskInput): Answer {
-    const draft = ruleAnswer(input.question, input) ?? { text: t("bot_none") };
+  function finish(input: AskInput, draft: Draft): Answer {
     return {
       text: draft.text,
       content: draft.content ?? null,
@@ -876,8 +876,19 @@ export function campusTools(campus: Campus, lang: Language) {
       here: draft.here ?? input.here,
     };
   }
+  function ask(input: AskInput): Answer {
+    return finish(
+      input,
+      ruleAnswer(input.question, input) ?? { text: t("bot_none") },
+    );
+  }
+  function tryAsk(input: AskInput): Answer | null {
+    const draft = ruleAnswer(input.question, input);
+    return draft && !draft.none ? finish(input, draft) : null;
+  }
   return {
     ask,
+    tryAsk,
     search,
     route,
     blockName,
