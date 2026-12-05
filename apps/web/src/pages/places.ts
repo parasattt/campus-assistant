@@ -81,11 +81,7 @@ export function createPlaces({
   }
   function spineHTML() {
     return ORDER.map((b, i) => {
-      const cls = [
-        b === "I" ? "off" : "",
-        b === "A" || b === "B" ? "branch" : "",
-        b === "B" ? "" : "",
-      ].join(" ");
+      const cls = b === "A" || b === "B" ? "branch" : "";
       return `<li class="${cls}" style="--c:${col(b)};--station-index:${i}"><span class="dot"></span><button class="st" data-act="block" data-b="${b}"><span class="L">${b}</span><span class="T"><b>${esc(blockName(b))}</b><small>${esc(stationSub(b))}${b === "A" || b === "B" ? " · " + esc(t("branch")) : ""}</small></span>${ico("chev", "chev")}</button></li>`;
     }).join("");
   }
@@ -170,9 +166,17 @@ export function createPlaces({
         });
     return `<div class="dec" style="--c:${col(l.b)}" aria-label="${esc(line)}"><div><span>${m[1]}</span><small>${esc(t("dec_block"))}</small></div><div><span>${m[2]}</span><small>${esc(wing ? t("dec_wing") : t("dec_floor"))}</small></div><div><span>${m[3]}</span><small>${esc(t("dec_room"))}</small></div></div><div class="decline">${esc(line)}</div>`;
   }
+  const DUAL_DOOR_PAIR: Record<string, string> = {
+    I110: "I111",
+    I111: "I110",
+    I210: "I211",
+    I211: "I210",
+    I310: "I311",
+    I311: "I310",
+  };
   function posNote(l: Place) {
-    if (l.b === "I")
-      return `<div class="note warn">${ico("alert")}<span>${esc(t("pos_none"))}</span></div>`;
+    if (l.code && DUAL_DOOR_PAIR[l.code])
+      return `<div class="note">${ico("info")}<span>${esc(t("i_dual_door", { other: DUAL_DOOR_PAIR[l.code] }))}</span></div>`;
     if (l.between)
       return `<div class="note">${ico("pin")}<span>${esc(t("pos_between"))}</span></div>`;
     if (l.pos)

@@ -282,7 +282,6 @@ export async function mountNavigator(
     );
     const svcs = LOC.filter((l) => l.b === b && l.n);
     return `<dl class="kv">${fac ? `<dt>${esc(t("faculty"))}</dt><dd>${esc(fac[S.lang])}</dd>` : ""}<dt>${esc(t("floors"))}</dt><dd>${fl.map(floorName).join(", ") || "—"}</dd></dl>
- ${b === "I" ? `<div class="note warn">${ico("alert")}<span>${esc(t("pos_none"))}</span></div>` : ""}
  <div style="display:flex;flex-direction:column;gap:8px"><div class="row between"><h2>${esc(t("rooms_on", { f: floorName(S.floor) }))}</h2><div class="seg">${fl
    .filter((f) => f <= 3)
    .map(
@@ -473,7 +472,6 @@ export async function mountNavigator(
               : nameOf(R.from);
         sub = blockName(b) + " · " + floorName(R.sf);
       } else if (!last) cls = "pass";
-      if (b === "I") cls += " off";
       if (last && !first) {
         title = blockName(b);
       }
@@ -737,11 +735,11 @@ export async function mountNavigator(
     if (isPhone()) setView("map");
     openSheet({ kind: "block", b });
     drawMap();
-    const p = b === "I" ? [316, 60] : ANCH[b];
+    const p = ANCH[b];
     requestAnimationFrame(() =>
       focusAt(
         p[0],
-        p[1] + (["D", "E", "F", "G", "H"].includes(b) ? 0 : 20),
+        p[1] + (["D", "E", "F", "G", "H", "I"].includes(b) ? 0 : 20),
         320,
       ),
     );

@@ -757,7 +757,6 @@ export function campusTools(campus: Campus, lang: Language) {
     if (from.b !== to.b) {
       if (sf > 1) steps.push(t("st_down"));
       steps.push(t("st_walk", { path: path.map(blockName).join(" → ") }));
-      if (to.b === "I") steps.push(t("st_offmap"));
       if (ef > 1)
         steps.push(t("st_up", { b: blockName(to.b), f: floorTo(ef) }));
     } else if (sf !== ef)

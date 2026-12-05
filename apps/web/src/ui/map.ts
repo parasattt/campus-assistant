@@ -39,12 +39,13 @@ export function createMap({
   BARREL: Campus["barrels"];
 }) {
   const svg = $<SVGSVGElement>("#map");
-  const VB0 = { x: 30, y: -6, w: 470, h: 980 };
+  const VB0 = { x: 30, y: -135, w: 470, h: 1120 };
   let vb = { ...VB0 };
   function setVB() {
     svg.setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
   }
   const BANDS: Partial<Record<Block, Point>> = {
+    I: [-82, 10],
     H: [60, 152],
     G: [204, 296],
     F: [346, 438],
@@ -53,6 +54,13 @@ export function createMap({
   };
   function shapes(b: Block) {
     switch (b) {
+      case "I": {
+        const topDivs =
+          S.floor === 1
+            ? "M219 -65v28M259 -67v28"
+            : "M202 -64v27M227 -65v27M251 -67v28M276 -68v29";
+        return `<path class="bk" d="M178 -62 300 -70v30L178 -36z"/><path class="bk" d="M178 -28h122v32H178z"/><path class="bk" d="M342 -90h34v36h-34z"/><path class="bk" d="M342 -50h34v56h-34z"/><g class="cell"><path d="${topDivs}M219 -28v32M259 -28v32"/></g>`;
+      }
       case "H": {
         const topDivs =
           S.floor === 1
@@ -74,8 +82,6 @@ export function createMap({
         return `<path class="bk" d="M90 786h20v-6h32v6h20v126H90z"/><path class="bk soft" d="M90 912h72v62H90z"/>`;
       case "B":
         return `<path class="bk soft" d="M166 800h126l26 60-4 50-20 30-62 14-66-6z"/><path class="bk" d="M204 804h46v13h-46zM208 826h66v12h-66z"/>`;
-      case "I":
-        return `<path class="bk soft" d="M300 -10h34v8h-34z"/>`;
     }
     return "";
   }
@@ -88,14 +94,14 @@ export function createMap({
       s += `<rect class="band" x="-40" y="${y0}" width="620" height="${y1 - y0}" style="fill:${col(b)}"/>`;
     }
     s += `<path class="band" d="M340 740 L580 740 L580 990 L470 990 Z" style="fill:${col("C")}"/><path class="band" d="M60 930 H330 L440 990 H60Z" style="fill:${col("B")}"/>`;
-    // corridor floor
-    s += `<g><path class="floorpoly" d="M298 18h36v130l-4 10v300l42 14 18 50 8 80 7 100-10 45-40 10 -30-15z"/><path class="floorpoly" d="M334 18h18l8 82v58h-26z"/><path class="floorpoly" d="M290 742h96l42 70-44 50-90-30z"/><path class="floorpoly" d="M164 790h128l30 68-6 56-24 30-62 14-66-8z"/><path class="floorpoly" d="M334 150h18l40 40 30 60 -10 50-78 8z"/></g>`;
+    // corridor floor (extends from Block C all the way north to Block I back entrance)
+    s += `<g><path class="floorpoly" d="M298 -112h36v130h-36z"/><path class="floorpoly" d="M298 18h36v130l-4 10v300l42 14 18 50 8 80 7 100-10 45-40 10 -30-15z"/><path class="floorpoly" d="M334 18h18l8 82v58h-26z"/><path class="floorpoly" d="M290 742h96l42 70-44 50-90-30z"/><path class="floorpoly" d="M164 790h128l30 68-6 56-24 30-62 14-66-8z"/><path class="floorpoly" d="M334 150h18l40 40 30 60 -10 50-78 8z"/></g>`;
     // other building shapes (not in dataset)
     s += `<path d="M342 222l30-24 50 50-30 27z" fill="var(--bldg)" opacity=".7"/><path d="M355 280l13-12 32 24-17 18z" fill="var(--barrel)" opacity=".55"/>`;
     s += `<path d="M328 320h104v30l-22 30v67h-82z" fill="var(--canteen)"/><path d="M328 452h70v66h-70z" fill="var(--canteen-2)"/>`;
     s += `<path d="M279 165h20v47h-20z" fill="var(--pink)"/><path d="M279 590h25v47h-25z" fill="var(--bC)" opacity=".9"/>`;
-    // A one-time visual trace of the central C→H hallway (decorative, not routing geometry).
-    s += `<path class="campus-spine-line" d="M347 800 L334 735 L320 615 L318 460 L323 310 L325 155 L326 62"/>`;
+    // A one-time visual trace of the central C→I hallway (decorative, not routing geometry).
+    s += `<path class="campus-spine-line" d="M347 800 L334 735 L320 615 L318 460 L323 310 L325 155 L326 -96"/>`;
     // blocks
     for (const b of ORDER) {
       const hasFloorPlaces =
@@ -119,8 +125,8 @@ export function createMap({
           ? '<text class="hwing-lbl" x="386" y="98">H209–211</text>'
           : "";
     s += `<g class="blk hwing${hwingSelected ? " sel" : ""}" data-act="hwing" style="--c:${col("H")}" tabindex="0" role="button" aria-label="${esc(t("hwing_title"))}"><path class="bk soft" d="M352 30h26l50 64-10 54h-58l-8-48z"/>${hwingLabel}</g>`;
-    // clickable classroom cells inside the selected block (D-H) for the active floor
-    if (selB && ["D", "E", "F", "G", "H"].includes(selB)) {
+    // clickable classroom cells inside the selected block (D-I) for the active floor
+    if (selB && ["D", "E", "F", "G", "H", "I"].includes(selB)) {
       const floorRooms = LOC.filter(
         (l) =>
           l.b === selB &&
@@ -131,9 +137,21 @@ export function createMap({
       );
       for (const l of floorRooms) {
         const [rx, ry] = l.pos!;
-        const wide = selB === "H" && (ry > 110 || S.floor === 1);
-        const w = wide ? 36 : 21;
-        const h = ry > 110 && selB === "H" ? 26 : 22;
+        const isRightVert = selB === "I" && rx > 330;
+        const isBottomH = selB === "H" && ry > 110;
+        const isBottomI = selB === "I" && !isRightVert && ry > -32;
+        const wide =
+          !isRightVert &&
+          ((selB === "H" && (isBottomH || S.floor === 1)) ||
+            (selB === "I" && (isBottomI || S.floor === 1)));
+        const w = isRightVert ? 30 : wide ? 36 : 21;
+        const h = isRightVert
+          ? ry < -52
+            ? 30
+            : 22
+          : isBottomH || isBottomI
+            ? 26
+            : 22;
         s += `<g class="room-hit${sel?.id === l.id ? " active" : ""}" data-act="open" data-id="${l.id}" role="button" tabindex="0" aria-label="${esc(nameOf(l))}"><rect x="${rx - w / 2}" y="${ry - h / 2}" width="${w}" height="${h}" rx="3"/><text x="${rx}" y="${ry}">${esc((l.code ?? "").slice(1))}</text></g>`;
       }
     }
@@ -161,17 +179,13 @@ export function createMap({
       const lines = f ? f.lbl[S.lang] : [];
       return `<text class="lbl" x="170" y="${y - 10}"><tspan class="big" x="170">${esc(blockName(b))}</tspan>${lines.map((ln, i) => `<tspan class="small" x="170" dy="${i ? 12 : 15}">${esc(ln)}</tspan>`).join("")}</text>`;
     };
-    for (const b of ["H", "G", "F", "E", "D"] as const) {
+    for (const b of ["I", "H", "G", "F", "E", "D"] as const) {
       const [top, bottom] = BANDS[b]!;
       s += lbl(b, (top + bottom) / 2);
     }
     const badge = (b: Block, x: number, y: number) =>
       `<g class="badge" style="--c:${col(b)}" data-act="block" data-b="${b}"><circle cx="${x}" cy="${y}" r="12"/><text x="${x}" y="${y + 0.5}">${b}</text></g>`;
-    s +=
-      badge("C", 448, 792) +
-      badge("A", 126, 770) +
-      badge("B", 212, 950) +
-      badge("I", 316, -2);
+    s += badge("C", 448, 792) + badge("A", 126, 770) + badge("B", 212, 950);
     // WC markers from the map (decorative, not in dataset)
     [
       [289, 203],
@@ -217,9 +231,15 @@ export function createMap({
       F: 393,
       G: 251,
       H: 110,
+      I: -32,
     };
+    const isRightCorridorRoom = (l: Place) =>
+      l.b === "I" && l.type === "classroom" && !!l.pos && l.pos[0] > 330;
     const isLeftWingRoom = (l: Place) =>
-      l.type === "classroom" && !l.hwing && l.b in HALL_Y;
+      l.type === "classroom" &&
+      !l.hwing &&
+      !isRightCorridorRoom(l) &&
+      l.b in HALL_Y;
     if (S.routeRes && !S.routeRes.same && S.showRoute) {
       const R = S.routeRes;
       const pts: Point[] = [];
@@ -236,19 +256,33 @@ export function createMap({
         const hy = HALL_Y[R.from.b];
         if (
           hy !== undefined &&
-          (isLeftWingRoom(R.from) || isLeftWingRoom(R.to))
+          (isLeftWingRoom(R.from) ||
+            isLeftWingRoom(R.to) ||
+            isRightCorridorRoom(R.from) ||
+            isRightCorridorRoom(R.to))
         ) {
           if (isLeftWingRoom(R.from)) pushPt([fp[0], hy]);
+          else if (isRightCorridorRoom(R.from)) pushPt([316, fp[1]]);
           else pushPt(ANCH[R.from.b]);
+          if (isLeftWingRoom(R.from) !== isLeftWingRoom(R.to))
+            pushPt(ANCH[R.from.b]);
           if (isLeftWingRoom(R.to)) pushPt([tp[0], hy]);
+          else if (isRightCorridorRoom(R.to)) pushPt([316, tp[1]]);
           else pushPt(ANCH[R.to.b]);
         }
       } else {
         if (isLeftWingRoom(R.from)) pushPt([fp[0], HALL_Y[R.from.b]!]);
+        else if (isRightCorridorRoom(R.from)) pushPt([316, fp[1]]);
         else if (R.from.barrel) pushPt([325, fp[1]]);
-        const corridorBlocks = R.to.barrel ? R.path.slice(0, -1) : R.path;
+        const skipFirst = isRightCorridorRoom(R.from);
+        const skipLast = Boolean(R.to.barrel) || isRightCorridorRoom(R.to);
+        const corridorBlocks = R.path.slice(
+          skipFirst ? 1 : 0,
+          skipLast ? -1 : undefined,
+        );
         for (const b of corridorBlocks) pushPt(ANCH[b]);
         if (R.to.barrel) pushPt([325, tp[1]]);
+        else if (isRightCorridorRoom(R.to)) pushPt([316, tp[1]]);
         else if (isLeftWingRoom(R.to)) pushPt([tp[0], HALL_Y[R.to.b]!]);
       }
       pushPt(tp);

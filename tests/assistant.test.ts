@@ -209,9 +209,15 @@ const scenarios: {
         to: "H01",
       },
       {
-        question: "route to I110",
+        question: "route to I999",
         focus: null,
         contentKind: null,
+      },
+      {
+        question: "route to I110",
+        focus: "I110",
+        contentKind: "route",
+        to: "I110",
       },
       {
         question: "D218 to D218",

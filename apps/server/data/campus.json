@@ -2077,116 +2077,376 @@
       ]
     },
     {
+      "id": "I101",
       "b": "I",
       "f": 1,
+      "type": "classroom",
+      "cat": "rooms",
       "code": "I101",
-      "type": "classroom",
-      "cat": "rooms",
-      "id": "I101"
+      "pos": [
+        280,
+        -12
+      ]
     },
     {
+      "id": "I102",
       "b": "I",
       "f": 1,
+      "type": "classroom",
+      "cat": "rooms",
       "code": "I102",
-      "type": "classroom",
-      "cat": "rooms",
-      "id": "I102"
+      "pos": [
+        239,
+        -12
+      ]
     },
     {
+      "id": "I103",
       "b": "I",
       "f": 1,
+      "type": "classroom",
+      "cat": "rooms",
       "code": "I103",
-      "type": "classroom",
-      "cat": "rooms",
-      "id": "I103"
+      "pos": [
+        198,
+        -12
+      ]
     },
     {
+      "id": "I105",
+      "b": "I",
+      "f": 1,
+      "type": "classroom",
+      "cat": "rooms",
+      "code": "I105",
+      "pos": [
+        198,
+        -50
+      ]
+    },
+    {
+      "id": "I106",
+      "b": "I",
+      "f": 1,
+      "type": "classroom",
+      "cat": "rooms",
+      "code": "I106",
+      "pos": [
+        239,
+        -52
+      ]
+    },
+    {
+      "id": "I107",
+      "b": "I",
+      "f": 1,
+      "type": "classroom",
+      "cat": "rooms",
+      "code": "I107",
+      "pos": [
+        280,
+        -54
+      ]
+    },
+    {
+      "id": "I109",
+      "b": "I",
+      "f": 1,
+      "type": "classroom",
+      "cat": "rooms",
+      "code": "I109",
+      "pos": [
+        359,
+        -72
+      ]
+    },
+    {
+      "id": "I110",
+      "b": "I",
+      "f": 1,
+      "type": "classroom",
+      "cat": "rooms",
+      "code": "I110",
+      "pos": [
+        359,
+        -34
+      ]
+    },
+    {
+      "id": "I111",
+      "b": "I",
+      "f": 1,
+      "type": "classroom",
+      "cat": "rooms",
+      "code": "I111",
+      "pos": [
+        359,
+        -8
+      ]
+    },
+    {
+      "id": "I201",
       "b": "I",
       "f": 2,
+      "type": "classroom",
+      "cat": "rooms",
       "code": "I201",
-      "type": "classroom",
-      "cat": "rooms",
-      "id": "I201"
+      "pos": [
+        280,
+        -12
+      ]
     },
     {
+      "id": "I202",
       "b": "I",
       "f": 2,
+      "type": "classroom",
+      "cat": "rooms",
       "code": "I202",
-      "type": "classroom",
-      "cat": "rooms",
-      "id": "I202"
+      "pos": [
+        239,
+        -12
+      ]
     },
     {
+      "id": "I203",
       "b": "I",
       "f": 2,
+      "type": "classroom",
+      "cat": "rooms",
       "code": "I203",
-      "type": "classroom",
-      "cat": "rooms",
-      "id": "I203"
+      "pos": [
+        198,
+        -12
+      ]
     },
     {
+      "id": "I204",
       "b": "I",
       "f": 2,
+      "type": "classroom",
+      "cat": "rooms",
+      "code": "I204",
+      "pos": [
+        190,
+        -50
+      ]
+    },
+    {
+      "id": "I205",
+      "b": "I",
+      "f": 2,
+      "type": "classroom",
+      "cat": "rooms",
+      "code": "I205",
+      "pos": [
+        215,
+        -51
+      ]
+    },
+    {
+      "id": "I206",
+      "b": "I",
+      "f": 2,
+      "type": "classroom",
+      "cat": "rooms",
+      "code": "I206",
+      "pos": [
+        239,
+        -52
+      ]
+    },
+    {
+      "id": "I207",
+      "b": "I",
+      "f": 2,
+      "type": "classroom",
+      "cat": "rooms",
+      "code": "I207",
+      "pos": [
+        264,
+        -53
+      ]
+    },
+    {
+      "id": "I208",
+      "b": "I",
+      "f": 2,
+      "type": "classroom",
+      "cat": "rooms",
+      "code": "I208",
+      "pos": [
+        288,
+        -54
+      ]
+    },
+    {
+      "id": "I209",
+      "b": "I",
+      "f": 2,
+      "type": "classroom",
+      "cat": "rooms",
       "code": "I209",
-      "type": "classroom",
-      "cat": "rooms",
-      "id": "I209"
+      "pos": [
+        359,
+        -72
+      ]
     },
     {
+      "id": "I210",
       "b": "I",
       "f": 2,
+      "type": "classroom",
+      "cat": "rooms",
       "code": "I210",
-      "type": "classroom",
-      "cat": "rooms",
-      "id": "I210"
+      "pos": [
+        359,
+        -34
+      ]
     },
     {
+      "id": "I211",
       "b": "I",
       "f": 2,
+      "type": "classroom",
+      "cat": "rooms",
       "code": "I211",
-      "type": "classroom",
-      "cat": "rooms",
-      "id": "I211"
+      "pos": [
+        359,
+        -8
+      ]
     },
     {
+      "id": "I301",
       "b": "I",
       "f": 3,
+      "type": "classroom",
+      "cat": "rooms",
       "code": "I301",
-      "type": "classroom",
-      "cat": "rooms",
-      "id": "I301"
+      "pos": [
+        280,
+        -12
+      ]
     },
     {
+      "id": "I302",
       "b": "I",
       "f": 3,
+      "type": "classroom",
+      "cat": "rooms",
       "code": "I302",
-      "type": "classroom",
-      "cat": "rooms",
-      "id": "I302"
+      "pos": [
+        239,
+        -12
+      ]
     },
     {
+      "id": "I303",
       "b": "I",
       "f": 3,
+      "type": "classroom",
+      "cat": "rooms",
       "code": "I303",
-      "type": "classroom",
-      "cat": "rooms",
-      "id": "I303"
+      "pos": [
+        198,
+        -12
+      ]
     },
     {
+      "id": "I304",
       "b": "I",
       "f": 3,
+      "type": "classroom",
+      "cat": "rooms",
+      "code": "I304",
+      "pos": [
+        190,
+        -50
+      ]
+    },
+    {
+      "id": "I305",
+      "b": "I",
+      "f": 3,
+      "type": "classroom",
+      "cat": "rooms",
+      "code": "I305",
+      "pos": [
+        215,
+        -51
+      ]
+    },
+    {
+      "id": "I306",
+      "b": "I",
+      "f": 3,
+      "type": "classroom",
+      "cat": "rooms",
+      "code": "I306",
+      "pos": [
+        239,
+        -52
+      ]
+    },
+    {
+      "id": "I307",
+      "b": "I",
+      "f": 3,
+      "type": "classroom",
+      "cat": "rooms",
+      "code": "I307",
+      "pos": [
+        264,
+        -53
+      ]
+    },
+    {
+      "id": "I308",
+      "b": "I",
+      "f": 3,
+      "type": "classroom",
+      "cat": "rooms",
+      "code": "I308",
+      "pos": [
+        288,
+        -54
+      ]
+    },
+    {
+      "id": "I309",
+      "b": "I",
+      "f": 3,
+      "type": "classroom",
+      "cat": "rooms",
       "code": "I309",
-      "type": "classroom",
-      "cat": "rooms",
-      "id": "I309"
+      "pos": [
+        359,
+        -72
+      ]
     },
     {
+      "id": "I310",
       "b": "I",
       "f": 3,
-      "code": "I310",
       "type": "classroom",
       "cat": "rooms",
-      "id": "I310"
+      "code": "I310",
+      "pos": [
+        359,
+        -34
+      ]
+    },
+    {
+      "id": "I311",
+      "b": "I",
+      "f": 3,
+      "type": "classroom",
+      "cat": "rooms",
+      "code": "I311",
+      "pos": [
+        359,
+        -8
+      ]
     },
     {
       "id": "a-hall",
@@ -2520,7 +2780,11 @@
         "ru": "Задний вход (блок I)",
         "kk": "Артқы кіреберіс (I блогы)"
       },
-      "kw": "entrance back door вход задний кіреберіс артқы"
+      "kw": "entrance back door вход задний кіреберіс артқы",
+      "pos": [
+        316,
+        -112
+      ]
     }
   ],
   "faculty": {
@@ -2683,7 +2947,7 @@
     ],
     "I": [
       316,
-      6
+      -32
     ]
   },
   "wings": {
@@ -2706,6 +2970,10 @@
     "H": [
       240,
       112
+    ],
+    "I": [
+      240,
+      -30
     ]
   },
   "barrels": {
