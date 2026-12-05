@@ -153,7 +153,7 @@ describe("assistant endpoint with language-model help", () => {
         "Here it is:\n```json\n" + where("h-minicanteen") + "\n```",
       );
     const ask = await askEndpoint(client);
-    const expected = english.ask(input("mini", "en"));
+    const expected = english.ask(input("Mini Canteen (Block H)", "en"));
     expect(await ask(input(unclear, "en"))).toEqual(expected);
     expect(await ask(input(unclear.toUpperCase(), "en"))).toEqual(expected);
     expect(client).toHaveBeenCalledTimes(1);
@@ -271,16 +271,14 @@ describe("Groq client", () => {
   const model = "openai/gpt-oss-20b";
 
   it("sends the requested completion and reads the first choice", async () => {
-    const fetchImpl = vi
-      .fn<typeof fetch>()
-      .mockResolvedValue(
-        Response.json({
-          choices: [
-            { message: { content: "first", reasoning: "internal" } },
-            { message: { content: "second" } },
-          ],
-        }),
-      );
+    const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(
+      Response.json({
+        choices: [
+          { message: { content: "first", reasoning: "internal" } },
+          { message: { content: "second" } },
+        ],
+      }),
+    );
     const client = groqClient({ apiKey, model, fetchImpl });
     expect(await client("instructions", "student question")).toBe("first");
     const [[url, options]] = fetchImpl.mock.calls;

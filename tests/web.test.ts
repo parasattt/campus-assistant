@@ -69,9 +69,13 @@ async function testBrowser() {
 
 type Browser = Awaited<ReturnType<typeof bootV2>>;
 function click(browser: Browser, selector: string) {
-  const button = browser.window.document.querySelector<HTMLElement>(selector);
+  const button = browser.window.document.querySelector<Element>(selector);
   if (!button) throw new Error("Missing control " + selector);
-  button.click();
+  if (button instanceof browser.window.HTMLElement) button.click();
+  else
+    button.dispatchEvent(
+      new browser.window.MouseEvent("click", { bubbles: true }),
+    );
 }
 function submit(browser: Browser, form: string, input: string, value: string) {
   const d = browser.window.document;
@@ -395,5 +399,251 @@ describe("Sprint 6 browser scenarios", () => {
       offline.window.document.querySelector(".msg.bot:last-child")?.textContent,
     ).toContain("2nd floor");
     expect(offline.errors).toEqual([]);
+  });
+
+  it("CLAR-QT1 renders clarification options for ambiguous queries and resolves both clicks and typed replies", async () => {
+    const test = await testBrowser();
+    const browser = await test.open({});
+    const d = browser.window.document;
+    click(browser, '[data-tab="ask"]');
+
+    // Clickable clarification option for ambiguous room route
+    submit(browser, "#askform", "#askq", "How do I get to 201?");
+    await until(() => count(browser) === 1);
+    const options = Array.from(
+      d.querySelectorAll<HTMLButtonElement>(".msg.bot:last-child .clarify-opt"),
+    );
+    expect(options.length).toBeGreaterThanOrEqual(4);
+    const f201Option = options.find((btn) => btn.textContent?.includes("F201"));
+    expect(f201Option).toBeTruthy();
+    f201Option!.click();
+    await until(() => count(browser) === 2);
+    expect(
+      d.querySelector(".msg.bot:last-child .steps")?.textContent,
+    ).toContain("F201");
+
+    // Typed disambiguation reply after ambiguous place query
+    submit(browser, "#askform", "#askq", "Where is back entrance?");
+    await until(() => count(browser) === 3);
+    expect(d.querySelectorAll(".msg.bot:last-child .clarify-opt")).toHaveLength(
+      2,
+    );
+    submit(browser, "#askform", "#askq", "Block G");
+    await until(() => count(browser) === 4);
+    expect(d.querySelector(".msg.bot:last-child")?.textContent).toContain(
+      "Back Entrance (Block G)",
+    );
+
+    // Kazakh clarification renders clean text
+    click(browser, '[data-lang="kk"]');
+    submit(browser, "#askform", "#askq", "201 қайда?");
+    await until(() => count(browser) === 5);
+    const kkOpts = d.querySelectorAll(".msg.bot:last-child .clarify-opt");
+    expect(kkOpts.length).toBeGreaterThanOrEqual(4);
+    expectCleanText(
+      d.querySelector(".msg.bot:last-child > span")?.textContent ?? "",
+      "kk clarify text",
+    );
+    for (const opt of kkOpts) {
+      expectCleanText(opt.textContent ?? "", "kk clarify opt");
+    }
+    expect(browser.errors).toEqual([]);
+  });
+
+  it("MAP-QT1 explores the 2D campus map across floors 1F-3F, blocks, lecture barrels, POIs, and zoom controls", async () => {
+    const test = await testBrowser();
+    const browser = await test.open({});
+    const d = browser.window.document;
+    const svg = d.querySelector<SVGSVGElement>("#map")!;
+    const viewBoxWidth = () =>
+      Number(svg.getAttribute("viewBox")!.split(" ")[2]);
+
+    // Default 1F state: no floor-note banner, 1F barrels labeled A1-D1, all blocks active
+    expect(d.querySelector("#floornote")).toBeNull();
+    expect(
+      Array.from(d.querySelectorAll("#map .barrel-t")).map(
+        (el) => el.textContent,
+      ),
+    ).toEqual(["A1", "B1", "C1", "D1"]);
+    expect(d.querySelectorAll("#map .blk.floor-empty")).toHaveLength(0);
+
+    // Click Block D on the 2D map -> opens sheet with 1F rooms
+    click(browser, '#map [data-act="block"][data-b="D"]');
+    expect(visible(browser, "#sheet")).toBe(true);
+    expect(d.querySelector("#sheet-t")?.textContent).toContain("Block D");
+    expect(d.querySelector("#sheet-b")?.textContent).toContain("D101");
+
+    // Switch to 2F -> barrels show A2-D2, 1F-only blocks dimmed, Block D shows 2F rooms
+    click(browser, '#floorseg [data-act="floor"][data-f="2"]');
+    expect(
+      d
+        .querySelector('#floorseg [data-act="floor"][data-f="2"]')
+        ?.getAttribute("aria-pressed"),
+    ).toBe("true");
+    expect(d.querySelector("#floornote")).toBeNull();
+    expect(
+      Array.from(d.querySelectorAll("#map .barrel-t")).map(
+        (el) => el.textContent,
+      ),
+    ).toEqual(["A2", "B2", "C2", "D2"]);
+    expect(
+      d
+        .querySelector('#map .blk[data-b="A"]')
+        ?.classList.contains("floor-empty"),
+    ).toBe(true);
+    expect(
+      d
+        .querySelector('#map .blk[data-b="D"]')
+        ?.classList.contains("floor-empty"),
+    ).toBe(false);
+    expect(d.querySelector("#sheet-b")?.textContent).toContain("D218");
+
+    // Switch to 3F -> Block D updates to 3F rooms and barrels switch to 3F study areas (A3-D3)
+    click(browser, '#floorseg [data-act="floor"][data-f="3"]');
+    expect(d.querySelector("#sheet-b")?.textContent).toContain("D301");
+    expect(
+      d
+        .querySelector('#map [data-act="barrel"][data-n="1"]')
+        ?.classList.contains("barrel-study"),
+    ).toBe(true);
+    expect(
+      Array.from(d.querySelectorAll("#map .barrel-t")).map(
+        (el) => el.textContent,
+      ),
+    ).toEqual(["A3", "B3", "C3", "D3"]);
+
+    // Clicking barrel 1 on 3F opens Study Area (above Barrel A)
+    click(browser, '#map [data-act="barrel"][data-n="1"]');
+    expect(d.querySelector("#sheet-t")?.textContent).toContain(
+      "Study Area (above Barrel A)",
+    );
+
+    // Re-open Block D on 3F and open a room from the block sheet -> renders room-code decoder
+    click(browser, '#map [data-act="block"][data-b="D"]');
+    click(browser, '#sheet-b [data-act="open"][data-id="D301"]');
+    expect(d.querySelector("#sheet-t")?.textContent).toContain("D301");
+    expect(d.querySelector("#sheet-b .dec")?.textContent).toContain("D");
+    expect(d.querySelector("#sheet-b .dec")?.textContent).toContain("3");
+
+    // Clicking barrel 1 on 1F opens A1 (D117), on 2F opens A2 (D218)
+    click(browser, '#floorseg [data-act="floor"][data-f="1"]');
+    click(browser, '#map [data-act="barrel"][data-n="1"]');
+    expect(d.querySelector("#sheet-t")?.textContent).toContain("D117");
+    click(browser, '#floorseg [data-act="floor"][data-f="2"]');
+    click(browser, '#map [data-act="barrel"][data-n="1"]');
+    expect(d.querySelector("#sheet-t")?.textContent).toContain("D218");
+
+    // Clicking a ground-floor POI opens its details sheet
+    click(browser, '#floorseg [data-act="floor"][data-f="1"]');
+    click(browser, '#map [data-act="poi"][data-id="b-lib"]');
+    expect(d.querySelector("#sheet-t")?.textContent).toContain("SDU Library");
+
+    // Zoom in reduces viewBox width, zoom out increases it
+    const w0 = viewBoxWidth();
+    click(browser, '[data-act="zin"]');
+    const wIn = viewBoxWidth();
+    expect(wIn).toBeLessThan(w0);
+    click(browser, '[data-act="zout"]');
+    expect(viewBoxWidth()).toBeGreaterThan(wIn);
+
+    // Kazakh localization of map sheet remains clean
+    click(browser, '[data-lang="kk"]');
+    click(browser, '#floorseg [data-act="floor"][data-f="2"]');
+    expectCleanDomText(browser, "#sheet", "kk");
+    expect(browser.errors).toEqual([]);
+  });
+
+  it("places pins at exact room cells for Blocks D-G and exposes Block H left/right wings and Relax Room", async () => {
+    const test = await testBrowser();
+    const browser = await test.open({});
+    const d = browser.window.document;
+
+    // Clicking Block E reveals all 10 clickable 1F room cells; clicking E101 pins exact cell [288, 559]
+    click(browser, '#map [data-act="block"][data-b="E"]');
+    expect(d.querySelectorAll("#map .room-hit")).toHaveLength(10);
+    click(browser, '#map .room-hit[data-id="E101"]');
+    expect(d.querySelector("#sheet-t")?.textContent).toContain("E101");
+    expect(d.querySelector("#map .pulse")?.getAttribute("cx")).toBe("288");
+    expect(d.querySelector("#map .pulse")?.getAttribute("cy")).toBe("559");
+
+    // Clicking E106 pins opposite E105 at [192, 521]
+    click(browser, '#map .room-hit[data-id="E106"]');
+    expect(d.querySelector("#map .pulse")?.getAttribute("cx")).toBe("192");
+    expect(d.querySelector("#map .pulse")?.getAttribute("cy")).toBe("521");
+
+    // Block H left wing: 1F has 6 rooms (H101-103, H105-107), 2F has 8 rooms (H201-208)
+    click(browser, '#map [data-act="block"][data-b="H"]');
+    expect(d.querySelectorAll("#map .room-hit")).toHaveLength(6);
+    expect(d.querySelector("#sheet-b")?.textContent).toContain("H107");
+    expect(d.querySelector("#sheet-b")?.textContent).not.toContain("H104");
+    click(browser, '#floorseg [data-act="floor"][data-f="2"]');
+    expect(d.querySelectorAll("#map .room-hit")).toHaveLength(8);
+    expect(d.querySelector("#sheet-b")?.textContent).toContain("H208");
+
+    // Block H right wing: clicking right wing shows basement H01-H03, 1F H109-H111, 2F H209-H211, 3F Relax Room
+    click(browser, '#map [data-act="hwing"]');
+    const rightText = d.querySelector("#sheet-b")?.textContent ?? "";
+    for (const token of [
+      "Basement",
+      "H01",
+      "H02",
+      "H03",
+      "H109",
+      "H110",
+      "H111",
+      "H209",
+      "H210",
+      "H211",
+      "Relax Room",
+    ]) {
+      expect(rightText, token).toContain(token);
+    }
+
+    // No 0F floor button exists at top
+    expect(d.querySelector('#floorseg [data-f="0"]')).toBeNull();
+
+    // Selecting Relax Room opens it on 3F and lights up its POI pin
+    click(browser, '#sheet-b [data-act="open"][data-id="h-relax"]');
+    expect(d.querySelector("#sheet-t")?.textContent).toContain("Relax Room");
+    expect(
+      d
+        .querySelector('#floorseg [data-act="floor"][data-f="3"]')
+        ?.getAttribute("aria-pressed"),
+    ).toBe("true");
+    expect(
+      d
+        .querySelector('#map [data-act="poi"][data-id="h-relax"]')
+        ?.classList.contains("poi-dim"),
+    ).toBe(false);
+
+    // Map legend includes Relax Room and 3F barrel study areas
+    click(browser, '[data-tab="map"]');
+    expect(d.querySelector('#legend [data-id="h-relax"]')).toBeTruthy();
+    expect(d.querySelector('#legend [data-id="study-barrel-a"]')).toBeTruthy();
+
+    // Route from Main Entrance to D101 follows central corridor C -> D then turns left into Block D hallway
+    click(browser, '#map [data-act="block"][data-b="D"]');
+    click(browser, '#floorseg [data-act="floor"][data-f="1"]');
+    click(browser, '#map .room-hit[data-id="D101"]');
+    click(browser, '#sheet-b [data-act="route"][data-id="D101"]');
+    const routePath = d.querySelector("#map .route-line")?.getAttribute("d");
+    expect(routePath).toBe("M414 852 L336 800 L316 680 L288 678 L288 702");
+
+    // Block I renders on map with left wing (3x3 on 1F, 3+5 on 2F/3F), right vertical rooms (*09/*10-*11/*12), dual-door note, and 1F back entrance
+    click(browser, '#map [data-act="block"][data-b="I"]');
+    expect(d.querySelectorAll("#map .room-hit")).toHaveLength(10);
+    click(browser, '#map .room-hit[data-id="I110"]');
+    expect(d.querySelector("#sheet-t")?.textContent).toContain("I110");
+    expect(d.querySelector("#sheet-b")?.textContent).toContain("I111");
+    click(browser, '#map .room-hit[data-id="I112"]');
+    expect(d.querySelector("#sheet-t")?.textContent).toContain("I112");
+    expect(d.querySelector("#sheet-b")?.textContent).not.toContain("I111");
+    click(browser, '#floorseg [data-act="floor"][data-f="2"]');
+    expect(d.querySelectorAll("#map .room-hit")).toHaveLength(12);
+    click(browser, '#floorseg [data-act="floor"][data-f="1"]');
+    click(browser, '#map [data-act="poi"][data-id="i-back"]');
+    expect(d.querySelector("#sheet-t")?.textContent).toContain("Back Entrance");
+
+    expect(browser.errors).toEqual([]);
   });
 });

@@ -1148,6 +1148,40 @@ button.st:hover {
 .mini .btn.sm {
   padding: 0 9px;
 }
+.clarify-opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.clarify-opt {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--sunk);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  text-align: left;
+  font-size: 13.5px;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+.clarify-opt b {
+  font-weight: 600;
+}
+.clarify-opt small {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.clarify-opt:hover,
+.clarify-opt:focus-visible {
+  border-color: var(--accent);
+  background: var(--surface);
+}
 .askbar {
   position: sticky;
   bottom: 0;
@@ -1304,10 +1338,64 @@ button.st:hover {
   dominant-baseline: central;
   pointer-events: none;
 }
-.floor2 .poi,
+.poi.poi-dim,
 .floor2 .wc {
   opacity: 0.25;
   pointer-events: none;
+}
+.hwing-lbl {
+  fill: var(--maptext);
+  font-family: var(--sign);
+  font-size: 9px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+  opacity: 0.85;
+}
+.room-hit {
+  cursor: pointer;
+}
+.room-hit rect {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 1.4;
+  transition:
+    fill 0.15s,
+    stroke 0.15s;
+}
+.room-hit:hover rect {
+  fill: rgba(255, 255, 255, 0.2);
+}
+.room-hit.active rect {
+  fill: rgba(255, 255, 255, 0.28);
+  stroke: #ffffff;
+}
+.room-hit text {
+  fill: #ffffff;
+  font-family: var(--sign);
+  font-size: 8.5px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+.blk.floor-empty:not(.sel) .bk {
+  opacity: 0.32;
+}
+.blk.floor-empty:not(.sel) .soft {
+  opacity: 0.18;
+}
+.barrel.floor-empty,
+.barrel-t.floor-empty {
+  opacity: 0.45;
+}
+.barrel.barrel-study {
+  fill: var(--lib);
+}
+.barrel-t.barrel-study-t {
+  fill: #ffffff;
 }
 .route-line {
   fill: none;
@@ -1410,16 +1498,6 @@ button.st:hover {
 .floors .seg button[aria-pressed="true"] {
   background: var(--ink);
   color: var(--bg);
-}
-.mapnote {
-  max-width: 260px;
-  font-size: 12px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 7px 10px;
-  color: var(--ink-2);
-  box-shadow: var(--shadow);
 }
 
 /* sheet */

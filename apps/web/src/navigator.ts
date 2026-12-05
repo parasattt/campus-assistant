@@ -9,7 +9,8 @@ import { createAccountView } from "./pages/account";
 type SheetMode =
   | { kind: "route" }
   | { kind: "place"; id: string }
-  | { kind: "block"; b: Block };
+  | { kind: "block"; b: Block }
+  | { kind: "hwing" };
 type FullRoute = Extract<Route, { same?: false }>;
 import {
   blockSchema,
@@ -144,7 +145,6 @@ export async function mountNavigator(
     BYID,
     WING,
     blockName,
-    floorName,
     nameOf,
     isPhone,
   });
@@ -277,11 +277,11 @@ export async function mountNavigator(
       (l) =>
         l.b === b &&
         l.f === S.floor &&
-        (l.type === "classroom" || l.type === "lecture_hall"),
+        (l.type === "classroom" || l.type === "lecture_hall") &&
+        (b !== "H" || !l.hwing),
     );
     const svcs = LOC.filter((l) => l.b === b && l.n);
     return `<dl class="kv">${fac ? `<dt>${esc(t("faculty"))}</dt><dd>${esc(fac[S.lang])}</dd>` : ""}<dt>${esc(t("floors"))}</dt><dd>${fl.map(floorName).join(", ") || "—"}</dd></dl>
- ${b === "I" ? `<div class="note warn">${ico("alert")}<span>${esc(t("pos_none"))}</span></div>` : ""}
  <div style="display:flex;flex-direction:column;gap:8px"><div class="row between"><h2>${esc(t("rooms_on", { f: floorName(S.floor) }))}</h2><div class="seg">${fl
    .filter((f) => f <= 3)
    .map(
@@ -302,8 +302,48 @@ export async function mountNavigator(
          .join("")}</div>`
      : `<p class="sub" style="margin:0">${esc(t("no_rooms"))}</p>`
  }</div>
+ ${b === "H" ? `<div class="acts"><button class="btn" data-act="hwing">${ico("blocks")}${esc(t("hwing_open"))}</button></div>` : ""}
  <div style="display:flex;flex-direction:column;gap:6px"><h2>${esc(t("services"))}</h2>${svcs.length ? `<div class="fl">${svcs.map((l) => `<button data-act="open" data-id="${l.id}">${tileHTML(l)}<span class="res-main"><b>${esc(nameOf(l))}</b><small>${esc(floorName(l.f))}</small></span></button>`).join("")}</div>` : `<p class="sub" style="margin:0">${esc(t("none_known"))}</p>`}</div>
  <div class="acts"><button class="btn primary" data-act="route" data-id="blk-${b}">${ico("route")}${esc(t("route_here"))}</button><button class="btn" data-act="blocksearch" data-b="${b}">${ico("search")}${esc(t("search_block"))}</button></div>`;
+  }
+  function hwingBodyHTML() {
+    const hw = LOC.filter((l) => l.b === "H" && l.hwing === 1);
+    const sortByCode = (list: Place[]) =>
+      list.slice().sort((a, c) =>
+        (a.code ?? "").localeCompare(c.code ?? "", undefined, {
+          numeric: true,
+        }),
+      );
+    const basement = sortByCode(
+      hw.filter((l) => l.type === "classroom" && /^H0\d$/.test(l.code ?? "")),
+    );
+    const f1 = sortByCode(
+      hw.filter(
+        (l) =>
+          l.type === "classroom" && l.f === 1 && !/^H0\d$/.test(l.code ?? ""),
+      ),
+    );
+    const f2 = sortByCode(
+      hw.filter((l) => l.type === "classroom" && l.f === 2),
+    );
+    const f3 = hw.filter((l) => l.f === 3);
+    const roomGroup = (heading: string, rooms: Place[]) =>
+      `<div style="display:flex;flex-direction:column;gap:8px"><h2>${esc(heading)}</h2><div class="roomlist">${rooms
+        .map(
+          (l) =>
+            `<button data-act="open" data-id="${l.id}">${esc(l.code ?? nameOf(l))}</button>`,
+        )
+        .join("")}</div></div>`;
+    return `${roomGroup(t("basement"), basement)}
+ ${roomGroup(floorName(1), f1)}
+ ${roomGroup(floorName(2), f2)}
+ <div style="display:flex;flex-direction:column;gap:6px"><h2>${esc(floorName(3))}</h2><div class="fl">${f3
+   .map(
+     (l) =>
+       `<button data-act="open" data-id="${l.id}">${tileHTML(l)}<span class="res-main"><b>${esc(nameOf(l))}</b><small>${esc(floorName(l.f))}</small></span></button>`,
+   )
+   .join("")}</div></div>
+ <div class="acts"><button class="btn primary" data-act="route" data-id="blk-H">${ico("route")}${esc(t("route_here"))}</button><button class="btn" data-act="block" data-b="H">${ico("blocks")}${esc(blockName("H"))}</button></div>`;
   }
   function renderSheet() {
     const sh = $("#sheet");
@@ -327,6 +367,10 @@ export async function mountNavigator(
       title = `<b style="color:${col(b)}">${esc(blockName(b))}</b><small>${esc(stationSub(b))}</small>`;
       body = blockBodyHTML(b);
       favorite = favoriteButton(BYID["blk-" + b]);
+    } else if (sheetMode.kind === "hwing") {
+      title = `<b style="color:${col("H")}">${esc(t("hwing_title"))}</b><small>${esc(t("hwing_sub"))}</small>`;
+      body = hwingBodyHTML();
+      favorite = favoriteButton(BYID["blk-H"]);
     } else if (sheetMode.kind === "route" && S.routeRes) {
       const R = S.routeRes;
       title = `<b>${esc(shortName(R.from))} → ${esc(shortName(R.to))}</b><small>${esc(t("approx"))}</small>`;
@@ -428,7 +472,6 @@ export async function mountNavigator(
               : nameOf(R.from);
         sub = blockName(b) + " · " + floorName(R.sf);
       } else if (!last) cls = "pass";
-      if (b === "I") cls += " off";
       if (last && !first) {
         title = blockName(b);
       }
@@ -692,14 +735,24 @@ export async function mountNavigator(
     if (isPhone()) setView("map");
     openSheet({ kind: "block", b });
     drawMap();
-    const p = b === "I" ? [316, 60] : ANCH[b];
+    const p = ANCH[b];
     requestAnimationFrame(() =>
       focusAt(
         p[0],
-        p[1] + (["D", "E", "F", "G", "H"].includes(b) ? 0 : 20),
+        p[1] + (["D", "E", "F", "G", "H", "I"].includes(b) ? 0 : 20),
         320,
       ),
     );
+  }
+  function selectHwing() {
+    stopSpeech();
+    S.selBlock = "H";
+    S.sel = null;
+    S.showRoute = false;
+    if (isPhone()) setView("map");
+    openSheet({ kind: "hwing" });
+    drawMap();
+    requestAnimationFrame(() => focusAt(386, 98, 280));
   }
   document.addEventListener("click", (e) => {
     const a =
@@ -866,14 +919,15 @@ export async function mountNavigator(
         break;
       case "barrel": {
         const n = Number(a.dataset.n);
-        const l = LOC.find(
-          (x) => x.barrel === n && x.f === (S.floor === 1 ? 1 : 2),
-        );
+        const l = LOC.find((x) => x.barrel === n && x.f === S.floor);
         if (l) showOnMap(l.id);
         break;
       }
       case "block":
         selectBlock(blockSchema.parse(a.dataset.b));
+        break;
+      case "hwing":
+        selectHwing();
         break;
       case "route":
         addRecent(id);
@@ -962,6 +1016,9 @@ export async function mountNavigator(
         break;
       case "askex":
         ask(a.textContent ?? "");
+        break;
+      case "clarify":
+        ask(a.dataset.q ?? "", true);
         break;
       case "account":
         openAccount();
@@ -1193,16 +1250,22 @@ export async function mountNavigator(
       () => showAcctErr("acct_err_net"),
     );
   }
-  function ask(value: string) {
+  function ask(value: string, directChoice = false) {
     const question = value.trim();
     if (!question) return;
     enqueue(
       async () => {
+        const lastTurn = S.chatHistory[S.chatHistory.length - 1];
+        const clarification =
+          !directChoice && lastTurn?.content?.kind === "clarify"
+            ? lastTurn.content
+            : null;
         const input = {
           question,
           lang: S.lang,
           focus: S.chatFocus,
           here: S.here,
+          ...(clarification ? { clarification } : {}),
         };
         let answer;
         try {

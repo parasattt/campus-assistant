@@ -16,7 +16,6 @@ export function createMap({
   BYID,
   WING,
   blockName,
-  floorName,
   nameOf,
   isPhone,
 }: Pick<
@@ -32,7 +31,6 @@ export function createMap({
   | "LOC"
   | "BYID"
   | "blockName"
-  | "floorName"
   | "nameOf"
   | "isPhone"
 > & {
@@ -41,12 +39,13 @@ export function createMap({
   BARREL: Campus["barrels"];
 }) {
   const svg = $<SVGSVGElement>("#map");
-  const VB0 = { x: 30, y: -6, w: 470, h: 980 };
+  const VB0 = { x: 30, y: -135, w: 470, h: 1120 };
   let vb = { ...VB0 };
   function setVB() {
     svg.setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
   }
   const BANDS: Partial<Record<Block, Point>> = {
+    I: [-82, 10],
     H: [60, 152],
     G: [204, 296],
     F: [346, 438],
@@ -55,25 +54,34 @@ export function createMap({
   };
   function shapes(b: Block) {
     switch (b) {
-      case "H":
-        return `<path class="bk" d="M300 22h-20v54h20z"/><path class="bk" d="M178 80 300 72v30L178 106z"/><path class="bk" d="M178 114h122v32H178z"/>
-   <path class="bk soft" d="M352 30h26l50 64-10 54h-58l-8-48z"/><g class="cell"><path d="M198 80v26M218 79v27M238 77v28M258 76v28M278 74v29M198 114v32M218 114v32M238 114v32M258 114v32M278 114v32"/></g>`;
+      case "I": {
+        const topDivs =
+          S.floor === 1
+            ? "M219 -65v28M259 -67v28"
+            : "M202 -64v27M227 -65v27M251 -67v28M276 -68v29";
+        return `<path class="bk" d="M178 -62 300 -70v30L178 -36z"/><path class="bk" d="M178 -28h122v32H178z"/><path class="bk" d="M342 -98h34v30h-34z"/><path class="bk" d="M342 -64h34v48h-34z"/><path class="bk" d="M342 -12h34v30h-34z"/><g class="cell"><path d="${topDivs}M219 -28v32M259 -28v32"/></g>`;
+      }
+      case "H": {
+        const topDivs =
+          S.floor === 1
+            ? "M219 77v28M259 75v28"
+            : "M202 78v27M227 77v27M251 75v28M276 74v29";
+        return `<path class="bk" d="M300 22h-20v54h20z"/><path class="bk" d="M178 80 300 72v30L178 106z"/><path class="bk" d="M178 114h122v32H178z"/><g class="cell"><path d="${topDivs}M219 114v32M259 114v32"/></g>`;
+      }
       case "G":
-        return `<path class="bk" d="M180 228 300 214v26l-120 8z"/><path class="bk" d="M180 258h120v31H180z"/><g class="cell"><path d="M200 226v21M220 224v22M240 222v22M260 220v22M280 217v22M200 258v31M220 258v31M240 258v31M260 258v31M280 258v31"/></g>`;
+        return `<path class="bk" d="M180 228 300 214v26l-120 8z"/><path class="bk" d="M180 258h120v31H180z"/><g class="cell"><path d="M204 225v21M228 222v22M252 220v23M276 217v24M204 258v31M228 258v31M252 258v31M276 258v31"/></g>`;
       case "F":
-        return `<path class="bk" d="M180 370 300 355v26l-120 8z"/><path class="bk" d="M180 400h120v31H180z"/><g class="cell"><path d="M200 368v21M220 365v22M240 363v22M260 360v22M280 358v22M200 400v31M220 400v31M240 400v31M260 400v31M280 400v31"/></g>`;
+        return `<path class="bk" d="M180 370 300 355v26l-120 8z"/><path class="bk" d="M180 400h120v31H180z"/><g class="cell"><path d="M204 367v21M228 364v22M252 361v23M276 358v24M204 400v31M228 400v31M252 400v31M276 400v31"/></g>`;
       case "E":
-        return `<path class="bk" d="M180 512 300 497v26l-120 8z"/><path class="bk" d="M180 543h120v31H180z"/><g class="cell"><path d="M200 510v21M220 507v22M240 505v22M260 502v22M280 500v22M200 543v31M220 543v31M240 543v31M260 543v31M280 543v31"/></g>`;
+        return `<path class="bk" d="M180 512 300 497v26l-120 8z"/><path class="bk" d="M180 543h120v31H180z"/><g class="cell"><path d="M204 509v21M228 506v22M252 503v23M276 500v24M204 543v31M228 543v31M252 543v31M276 543v31"/></g>`;
       case "D":
-        return `<path class="bk" d="M180 655 300 640v26l-120 8z"/><path class="bk" d="M180 686h120v31H180z"/><g class="cell"><path d="M200 653v21M220 650v22M240 648v22M260 645v22M280 643v22M200 686v31M220 686v31M240 686v31M260 686v31M280 686v31"/></g>`;
+        return `<path class="bk" d="M180 655 300 640v26l-120 8z"/><path class="bk" d="M180 686h120v31H180z"/><g class="cell"><path d="M204 652v21M228 649v22M252 646v23M276 643v24M204 686v31M228 686v31M252 686v31M276 686v31"/></g>`;
       case "C":
         return `<path class="bk soft" d="M292 748h88l44 64-40 46-92-28z"/><path class="bk" d="M384 770l14-8 30 40-14 10z"/>`;
       case "A":
         return `<path class="bk" d="M90 786h20v-6h32v6h20v126H90z"/><path class="bk soft" d="M90 912h72v62H90z"/>`;
       case "B":
         return `<path class="bk soft" d="M166 800h126l26 60-4 50-20 30-62 14-66-6z"/><path class="bk" d="M204 804h46v13h-46zM208 826h66v12h-66z"/>`;
-      case "I":
-        return `<path class="bk soft" d="M300 -10h34v8h-34z"/>`;
     }
     return "";
   }
@@ -86,24 +94,82 @@ export function createMap({
       s += `<rect class="band" x="-40" y="${y0}" width="620" height="${y1 - y0}" style="fill:${col(b)}"/>`;
     }
     s += `<path class="band" d="M340 740 L580 740 L580 990 L470 990 Z" style="fill:${col("C")}"/><path class="band" d="M60 930 H330 L440 990 H60Z" style="fill:${col("B")}"/>`;
-    // corridor floor
-    s += `<g><path class="floorpoly" d="M298 18h36v130l-4 10v300l42 14 18 50 8 80 7 100-10 45-40 10 -30-15z"/><path class="floorpoly" d="M334 18h18l8 82v58h-26z"/><path class="floorpoly" d="M290 742h96l42 70-44 50-90-30z"/><path class="floorpoly" d="M164 790h128l30 68-6 56-24 30-62 14-66-8z"/><path class="floorpoly" d="M334 150h18l40 40 30 60 -10 50-78 8z"/></g>`;
+    // corridor floor (extends from Block C all the way north to Block I back entrance)
+    s += `<g><path class="floorpoly" d="M298 -112h36v130h-36z"/><path class="floorpoly" d="M298 18h36v130l-4 10v300l42 14 18 50 8 80 7 100-10 45-40 10 -30-15z"/><path class="floorpoly" d="M334 18h18l8 82v58h-26z"/><path class="floorpoly" d="M290 742h96l42 70-44 50-90-30z"/><path class="floorpoly" d="M164 790h128l30 68-6 56-24 30-62 14-66-8z"/><path class="floorpoly" d="M334 150h18l40 40 30 60 -10 50-78 8z"/></g>`;
     // other building shapes (not in dataset)
     s += `<path d="M342 222l30-24 50 50-30 27z" fill="var(--bldg)" opacity=".7"/><path d="M355 280l13-12 32 24-17 18z" fill="var(--barrel)" opacity=".55"/>`;
     s += `<path d="M328 320h104v30l-22 30v67h-82z" fill="var(--canteen)"/><path d="M328 452h70v66h-70z" fill="var(--canteen-2)"/>`;
     s += `<path d="M279 165h20v47h-20z" fill="var(--pink)"/><path d="M279 590h25v47h-25z" fill="var(--bC)" opacity=".9"/>`;
-    // A one-time visual trace of the central C→H hallway (decorative, not routing geometry).
-    s += `<path class="campus-spine-line" d="M347 800 L334 735 L320 615 L318 460 L323 310 L325 155 L326 62"/>`;
+    // A one-time visual trace of the central C→I hallway (decorative, not routing geometry).
+    s += `<path class="campus-spine-line" d="M347 800 L334 735 L320 615 L318 460 L323 310 L325 155 L326 -96"/>`;
     // blocks
     for (const b of ORDER) {
-      s += `<g class="blk${selB === b ? " sel" : ""}" data-act="block" data-b="${b}" style="--c:${col(b)};--map-index:${ORDER.indexOf(b)}" tabindex="0" role="button" aria-label="${esc(blockName(b))}">${shapes(b)}</g>`;
+      const hasFloorPlaces =
+        S.floor === 1 ||
+        LOC.some((l) => l.b === b && l.type !== "block" && l.f === S.floor);
+      const cls = [
+        "blk",
+        selB === b ? "sel" : "",
+        !hasFloorPlaces ? "floor-empty" : "",
+      ]
+        .filter(Boolean)
+        .join(" ");
+      s += `<g class="${cls}" data-act="block" data-b="${b}" style="--c:${col(b)};--map-index:${ORDER.indexOf(b)}" tabindex="0" role="button" aria-label="${esc(blockName(b))}">${shapes(b)}</g>`;
     }
-    // barrels with letters
+    // Block H right-hand wing (basement H01-H03, 1F H109-H111, 2F H209-H211, 3F Relax Room)
+    const hwingSelected = sel?.hwing === 1 || (selB === "H" && !sel);
+    const hwingLabel =
+      S.floor === 1
+        ? '<text class="hwing-lbl" x="386" y="96"><tspan x="386" dy="-5">H01–03</tspan><tspan x="386" dy="11">H109–111</tspan></text>'
+        : S.floor === 2
+          ? '<text class="hwing-lbl" x="386" y="98">H209–211</text>'
+          : "";
+    s += `<g class="blk hwing${hwingSelected ? " sel" : ""}" data-act="hwing" style="--c:${col("H")}" tabindex="0" role="button" aria-label="${esc(t("hwing_title"))}"><path class="bk soft" d="M352 30h26l50 64-10 54h-58l-8-48z"/>${hwingLabel}</g>`;
+    // clickable classroom cells inside the selected block (D-I) for the active floor
+    if (selB && ["D", "E", "F", "G", "H", "I"].includes(selB)) {
+      const floorRooms = LOC.filter(
+        (l) =>
+          l.b === selB &&
+          l.f === S.floor &&
+          l.type === "classroom" &&
+          !l.hwing &&
+          l.pos,
+      );
+      for (const l of floorRooms) {
+        const [rx, ry] = l.pos!;
+        const isRightVert = selB === "I" && rx > 330;
+        const isBottomH = selB === "H" && ry > 110;
+        const isBottomI = selB === "I" && !isRightVert && ry > -32;
+        const wide =
+          !isRightVert &&
+          ((selB === "H" && (isBottomH || S.floor === 1)) ||
+            (selB === "I" && (isBottomI || S.floor === 1)));
+        const w = isRightVert ? 30 : wide ? 36 : 21;
+        const h = isRightVert
+          ? ry < -64 || ry > -12
+            ? 26
+            : 20
+          : isBottomH || isBottomI
+            ? 26
+            : 22;
+        s += `<g class="room-hit${sel?.id === l.id ? " active" : ""}" data-act="open" data-id="${l.id}" role="button" tabindex="0" aria-label="${esc(nameOf(l))}"><rect x="${rx - w / 2}" y="${ry - h / 2}" width="${w}" height="${h}" rx="3"/><text x="${rx}" y="${ry}">${esc((l.code ?? "").slice(1))}</text></g>`;
+      }
+    }
+    // barrels: 1F/2F round lecture halls (A1-D1, A2-D2), 3F study areas above each barrel
     const bl: Record<string, string> = { 1: "A", 2: "B", 3: "C", 4: "D" };
     for (const k in BARREL) {
       const [x, y] = BARREL[k];
       const r = k === "2" ? 20 : k === "4" ? 22 : 26;
-      s += `<circle class="barrel" cx="${x}" cy="${y}" r="${r}" data-act="barrel" data-n="${k}" role="button" tabindex="0" aria-label="${esc(t("t_lecture_hall"))} ${bl[k]}1 / ${bl[k]}2"/><text class="barrel-t" x="${x}" y="${y}">${bl[k]}</text>`;
+      const isStudyFloor = S.floor === 3;
+      const studyPlace = isStudyFloor
+        ? LOC.find((l) => l.barrel === Number(k) && l.f === 3)
+        : null;
+      const hallLabel = `${bl[k]}${S.floor}`;
+      const ariaLabel = studyPlace
+        ? nameOf(studyPlace)
+        : `${t("t_lecture_hall")} ${hallLabel}`;
+      const barrelCls = isStudyFloor ? "barrel barrel-study" : "barrel";
+      s += `<circle class="${barrelCls}" cx="${x}" cy="${y}" r="${r}" data-act="barrel" data-n="${k}" role="button" tabindex="0" aria-label="${esc(ariaLabel)}"/><text class="barrel-t${isStudyFloor ? " barrel-study-t" : ""}" x="${x}" y="${y}">${hallLabel}</text>`;
     }
     // Wi-Fi rings
     s += `<g opacity=".8"><circle cx="342" cy="825" r="22" fill="none" stroke="#5A55C9" stroke-width="3"/><circle cx="342" cy="825" r="15" fill="none" stroke="#5A55C9" stroke-width="3"/></g>`;
@@ -113,17 +179,13 @@ export function createMap({
       const lines = f ? f.lbl[S.lang] : [];
       return `<text class="lbl" x="170" y="${y - 10}"><tspan class="big" x="170">${esc(blockName(b))}</tspan>${lines.map((ln, i) => `<tspan class="small" x="170" dy="${i ? 12 : 15}">${esc(ln)}</tspan>`).join("")}</text>`;
     };
-    for (const b of ["H", "G", "F", "E", "D"] as const) {
+    for (const b of ["I", "H", "G", "F", "E", "D"] as const) {
       const [top, bottom] = BANDS[b]!;
       s += lbl(b, (top + bottom) / 2);
     }
     const badge = (b: Block, x: number, y: number) =>
       `<g class="badge" style="--c:${col(b)}" data-act="block" data-b="${b}"><circle cx="${x}" cy="${y}" r="12"/><text x="${x}" y="${y + 0.5}">${b}</text></g>`;
-    s +=
-      badge("C", 448, 792) +
-      badge("A", 126, 770) +
-      badge("B", 212, 950) +
-      badge("I", 316, -2);
+    s += badge("C", 448, 792) + badge("A", 126, 770) + badge("B", 212, 950);
     // WC markers from the map (decorative, not in dataset)
     [
       [289, 203],
@@ -137,9 +199,15 @@ export function createMap({
     ].forEach(([x, y]) => {
       s += `<text class="wc" x="${x}" y="${y}">WC</text>`;
     });
-    // POIs with verified map positions
+    // POIs with verified map positions (floor-aware)
     for (const l of LOC) {
-      if (!l.pos || l.type === "lecture_hall") continue;
+      if (
+        !l.pos ||
+        l.type === "lecture_hall" ||
+        l.type === "classroom" ||
+        l.barrel
+      )
+        continue;
       const [x, y] = l.pos;
       const c =
         l.cat === "health"
@@ -150,22 +218,74 @@ export function createMap({
               ? "var(--bA)"
               : l.type === "sport"
                 ? "var(--barrel)"
-                : "var(--bC)";
-      s += `<g class="poi" data-act="poi" data-id="${l.id}" role="button" tabindex="0" aria-label="${esc(nameOf(l))}" transform="translate(${x} ${y})"><circle r="10" fill="${c}"/><use href="#i-${l.icon}" x="-6.5" y="-6.5" width="13" height="13" style="color:#fff"/></g>`;
+                : l.icon === "heart"
+                  ? "var(--accent)"
+                  : "var(--bC)";
+      const poiCls = l.f === S.floor ? "poi" : "poi poi-dim";
+      s += `<g class="${poiCls}" data-act="poi" data-id="${l.id}" role="button" tabindex="0" aria-label="${esc(nameOf(l))}" transform="translate(${x} ${y})"><circle r="10" fill="${c}"/><use href="#i-${l.icon}" x="-6.5" y="-6.5" width="13" height="13" style="color:#fff"/></g>`;
     }
-    // route
+    // route: follow the main central corridor first, then turn into the destination block hallway
+    const HALL_Y: Partial<Record<Block, number>> = {
+      D: 678,
+      E: 535,
+      F: 393,
+      G: 251,
+      H: 110,
+      I: -32,
+    };
+    const isRightCorridorRoom = (l: Place) =>
+      l.b === "I" && l.type === "classroom" && !!l.pos && l.pos[0] > 330;
+    const isLeftWingRoom = (l: Place) =>
+      l.type === "classroom" &&
+      !l.hwing &&
+      !isRightCorridorRoom(l) &&
+      l.b in HALL_Y;
     if (S.routeRes && !S.routeRes.same && S.showRoute) {
       const R = S.routeRes;
       const pts: Point[] = [];
+      const pushPt = (p: Point | undefined) => {
+        if (!p) return;
+        const prev = pts[pts.length - 1];
+        if (!prev || Math.hypot(prev[0] - p[0], prev[1] - p[1]) > 1)
+          pts.push(p);
+      };
       const fp = ptOf(R.from);
-      pts.push(fp);
-      R.path.forEach((b, i) => {
-        if (i === 0) return;
-        if (i === R.path.length - 1 && R.to.pos) return;
-        pts.push(ANCH[b]);
-      });
       const tp = ptOf(R.to);
-      if (tp) pts.push(tp);
+      pushPt(fp);
+      if (R.from.b === R.to.b) {
+        const hy = HALL_Y[R.from.b];
+        if (
+          hy !== undefined &&
+          (isLeftWingRoom(R.from) ||
+            isLeftWingRoom(R.to) ||
+            isRightCorridorRoom(R.from) ||
+            isRightCorridorRoom(R.to))
+        ) {
+          if (isLeftWingRoom(R.from)) pushPt([fp[0], hy]);
+          else if (isRightCorridorRoom(R.from)) pushPt([316, fp[1]]);
+          else pushPt(ANCH[R.from.b]);
+          if (isLeftWingRoom(R.from) !== isLeftWingRoom(R.to))
+            pushPt(ANCH[R.from.b]);
+          if (isLeftWingRoom(R.to)) pushPt([tp[0], hy]);
+          else if (isRightCorridorRoom(R.to)) pushPt([316, tp[1]]);
+          else pushPt(ANCH[R.to.b]);
+        }
+      } else {
+        if (isLeftWingRoom(R.from)) pushPt([fp[0], HALL_Y[R.from.b]!]);
+        else if (isRightCorridorRoom(R.from)) pushPt([316, fp[1]]);
+        else if (R.from.barrel) pushPt([325, fp[1]]);
+        const skipFirst = isRightCorridorRoom(R.from);
+        const skipLast = Boolean(R.to.barrel) || isRightCorridorRoom(R.to);
+        const corridorBlocks = R.path.slice(
+          skipFirst ? 1 : 0,
+          skipLast ? -1 : undefined,
+        );
+        for (const b of corridorBlocks) pushPt(ANCH[b]);
+        if (R.to.barrel) pushPt([325, tp[1]]);
+        else if (isRightCorridorRoom(R.to)) pushPt([316, tp[1]]);
+        else if (isLeftWingRoom(R.to)) pushPt([tp[0], HALL_Y[R.to.b]!]);
+      }
+      pushPt(tp);
       const d =
         "M" +
         pts
@@ -188,9 +308,6 @@ export function createMap({
     $$("#floorseg button").forEach((b) =>
       b.setAttribute("aria-pressed", String(Number(b.dataset.f) === S.floor)),
     );
-    const fn = $("#floornote");
-    fn.hidden = S.floor === 1;
-    fn.textContent = t("floor_note", { f: floorName(S.floor) });
     setVB();
   }
   function ptOf(l: Place): Point {

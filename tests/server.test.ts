@@ -280,3 +280,173 @@ it("serves seeded campus data and answers exactly like the offline assistant", a
     }
   }
 });
+
+it("CLAR-QT1 asks clarifying questions over the API, resolves follow-ups, and persists clarify turns", async () => {
+  const { agent, request } = await http();
+  const first = answerSchema.parse(
+    (
+      await request
+        .post("/api/v1/assistant/ask")
+        .send({
+          lang: "en",
+          question: "How do I get to 201?",
+          focus: null,
+          here: null,
+        })
+        .expect(200)
+    ).body,
+  );
+  expect(first.content?.kind).toBe("clarify");
+  if (first.content?.kind !== "clarify") return;
+
+  const second = answerSchema.parse(
+    (
+      await request
+        .post("/api/v1/assistant/ask")
+        .send({
+          lang: "en",
+          question: "Block F",
+          focus: first.focus,
+          here: first.here,
+          clarification: first.content,
+        })
+        .expect(200)
+    ).body,
+  );
+  expect(second.content).toMatchObject({ kind: "route", to: "F201" });
+
+  const user = agent();
+  const csrf = (await signIn(user, "a")).body.csrf;
+  await user
+    .post("/api/v1/me/chat-turns")
+    .set("x-csrf-token", csrf)
+    .send({
+      id: "clarify-1",
+      createdAt: 2000,
+      question: "How do I get to 201?",
+      answer: first.text,
+      content: first.content,
+      contextLocation: first.focus,
+    })
+    .expect(201);
+  const saved = await user.get("/api/v1/me/chat-turns").expect(200);
+  expect(saved.body).toEqual([
+    expect.objectContaining({
+      id: "clarify-1",
+      content: first.content,
+    }),
+  ]);
+});
+
+it("MAP-QT1 serves 2D map geometry, floors, blocks, barrels, and multi-floor places", async () => {
+  const { request } = await http();
+  const floors = (await request.get("/api/v1/floors").expect(200)).body;
+  expect(floors).toEqual([1, 2, 3]);
+
+  const campus = campusSchema.parse(
+    (await request.get("/api/v1/campus").expect(200)).body,
+  );
+  expect(campus.order).toEqual(["I", "H", "G", "F", "E", "D", "C", "A", "B"]);
+  expect(Object.keys(campus.anchors).sort()).toEqual([
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H",
+    "I",
+  ]);
+  expect(Object.keys(campus.barrels).sort()).toEqual(["1", "2", "3", "4"]);
+
+  for (const floor of [1, 2, 3]) {
+    expect(
+      campus.places.some(
+        (place) =>
+          place.b === "D" && place.f === floor && place.type !== "block",
+      ),
+    ).toBe(true);
+  }
+
+  const byId = Object.fromEntries(campus.places.map((p) => [p.id, p]));
+  for (const block of ["D", "E", "F", "G"] as const) {
+    for (const floor of [1, 2, 3]) {
+      const r01 = byId[`${block}${floor}01`];
+      const r05 = byId[`${block}${floor}05`];
+      const r06 = byId[`${block}${floor}06`];
+      const r10 = byId[`${block}${floor}10`];
+      expect(r01?.pos && r05?.pos && r06?.pos && r10?.pos).toBeTruthy();
+      expect(r01.pos![0]).toBeGreaterThan(r05.pos![0]);
+      expect(r05.pos![0]).toBe(r06.pos![0]);
+      expect(r01.pos![0]).toBe(r10.pos![0]);
+      expect(r06.pos![1]).toBeLessThan(r05.pos![1]);
+    }
+  }
+
+  expect(byId["H104"]).toBeUndefined();
+  expect(byId["H103"].pos![0]).toBe(byId["H105"].pos![0]);
+  expect(byId["H102"].pos![0]).toBe(byId["H106"].pos![0]);
+  expect(byId["H101"].pos![0]).toBe(byId["H107"].pos![0]);
+  for (const id of [
+    "H204",
+    "H205",
+    "H206",
+    "H207",
+    "H208",
+    "H304",
+    "H305",
+    "H306",
+    "H307",
+    "H308",
+    "H01",
+    "H02",
+    "H03",
+    "H109",
+    "H110",
+    "H111",
+    "H209",
+    "H210",
+    "H211",
+    "h-relax",
+  ]) {
+    expect(byId[id], id).toBeDefined();
+    expect(byId[id].pos, id).toBeDefined();
+  }
+  expect(byId["h-relax"]).toMatchObject({
+    b: "H",
+    f: 3,
+    hwing: 1,
+    type: "service",
+  });
+  for (const [id, barrel] of [
+    ["study-barrel-a", 1],
+    ["study-barrel-b", 2],
+    ["study-barrel-c", 3],
+    ["study-barrel-d", 4],
+  ] as const) {
+    expect(byId[id], id).toMatchObject({
+      f: 3,
+      cat: "study",
+      barrel,
+      type: "service",
+    });
+  }
+
+  // Block I: left wing mirrors Block H (1F 3x3, 2F/3F 3+5), right vertical wing (*09 top, *10/*11 dual-door), back entrance at corridor end
+  expect(byId["I104"]).toBeUndefined();
+  expect(byId["I103"].pos![0]).toBe(byId["I105"].pos![0]);
+  expect(byId["I102"].pos![0]).toBe(byId["I106"].pos![0]);
+  expect(byId["I101"].pos![0]).toBe(byId["I107"].pos![0]);
+  for (const fl of [1, 2, 3]) {
+    expect(byId[`I${fl}09`].pos![1]).toBeLessThan(byId[`I${fl}10`].pos![1]);
+    expect(byId[`I${fl}10`].pos![1]).toBeLessThan(byId[`I${fl}11`].pos![1]);
+    expect(byId[`I${fl}11`].pos![1]).toBeLessThan(byId[`I${fl}12`].pos![1]);
+  }
+  expect(byId["i-back"]).toMatchObject({
+    b: "I",
+    f: 1,
+    type: "entrance",
+    pos: [316, -112],
+  });
+});

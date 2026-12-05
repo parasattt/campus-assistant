@@ -46,6 +46,13 @@ export function createChatView({
             : `<div class="mini"><span class="res-main"><b>${esc(item.title)}</b><small>${esc(item.detail)}</small></span></div>`;
         })
         .join("");
+    if (c.kind === "clarify")
+      return `<div class="clarify-opts" role="group" aria-label="${esc(t("clarify_group"))}">${c.options
+        .map(
+          (option) =>
+            `<button type="button" class="clarify-opt" data-act="clarify" data-q="${esc(option.query)}"><b>${esc(option.label)}</b>${option.detail ? `<small>${esc(option.detail)}</small>` : ""}</button>`,
+        )
+        .join("")}</div>`;
     const summary = summaryHTML(c.path, c.ef, c.isBlock ? null : c.target);
     const hasEndpoints =
       Object.prototype.hasOwnProperty.call(BYID, c.from) &&
