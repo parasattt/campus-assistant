@@ -26,6 +26,10 @@ A university Google Workspace administrator may block third-party apps. If the a
 
 For a local account test without Google configuration, set `DEV_AUTH=true`. The Account view will show a development sign-in form. Production refuses to start with this setting. Browser sessions and account data are stored server-side. Existing guest favorites, turns and ratings remain on the device. Legacy demo accounts used email-scoped browser keys and are separate from verified Google identities.
 
+## Optional language-model help (Groq)
+
+Set `GROQ_API_KEY` in the server's `.env` and restart the server to enable intent classification for questions the rules cannot understand. The campus rule engine still writes every answer. See [Groq setup, limits, and privacy](docs/GROQ.md).
+
 ## Docker
 
 1. Complete the OAuth and domain setup above. Put `GOOGLE_CLIENT_ID` and `AUTH_DOMAIN` in `.env`.

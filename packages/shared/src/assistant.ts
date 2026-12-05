@@ -17,6 +17,7 @@ type Draft = {
   content?: AnswerContent | null;
   focusId?: string | null;
   here?: string;
+  none?: true;
 };
 const CYR: Record<string, string> = {
   а: "a",
@@ -204,7 +205,8 @@ export function campusTools(campus: Campus, lang: Language) {
     const code = (l.code || "").toLowerCase(),
       alt = (l.alt || "").toLowerCase();
     if (/^[a-i]\d{0,3}$/.test(w)) {
-      if (w.length === 1) return l.b.toLowerCase() === w ? 400 : 0;
+      if (w.length === 1)
+        return l.b.toLowerCase() === w || hay(l).includes(w) ? 400 : 0;
       if (code === w || alt === w) return 400;
       if (code.startsWith(w) || alt.startsWith(w)) return 300;
       return 0;
@@ -283,9 +285,17 @@ export function campusTools(campus: Campus, lang: Language) {
       .trim();
   }
   function meaningfulTokens(q: string): string[] {
-    return norm(q)
-      .split(" ")
-      .filter((w) => w && !STOP.has(w));
+    const words = norm(q).split(" ").filter(Boolean);
+    return words.filter((w, idx) => {
+      if (!STOP.has(w)) return true;
+      const prev = words[idx - 1] ?? "";
+      const next = words[idx + 1] ?? "";
+      return (
+        /^[ai]$/.test(w) &&
+        (/^(?:block|блок|корпус)$/.test(prev) ||
+          /^(?:блогы|блок|block)$/.test(next))
+      );
+    });
   }
   function rankedSearch(q: string): ScoredPlace[] {
     const n = norm(q);
@@ -1449,7 +1459,7 @@ export function campusTools(campus: Campus, lang: Language) {
         })),
       );
     }
-    return { text: t("bot_none") };
+    return { text: t("bot_none"), none: true };
   }
   function routeAnswer(a: Place, b: Place, fromEntrance: boolean): Draft {
     const R = route(a, b);
@@ -1471,8 +1481,7 @@ export function campusTools(campus: Campus, lang: Language) {
       },
     };
   }
-  function ask(input: AskInput): Answer {
-    const draft = ruleAnswer(input.question, input) ?? { text: t("bot_none") };
+  function finish(input: AskInput, draft: Draft): Answer {
     return {
       text: draft.text,
       content: draft.content ?? null,
@@ -1480,8 +1489,19 @@ export function campusTools(campus: Campus, lang: Language) {
       here: draft.here ?? input.here,
     };
   }
+  function ask(input: AskInput): Answer {
+    return finish(
+      input,
+      ruleAnswer(input.question, input) ?? { text: t("bot_none") },
+    );
+  }
+  function tryAsk(input: AskInput): Answer | null {
+    const draft = ruleAnswer(input.question, input);
+    return draft && !draft.none ? finish(input, draft) : null;
+  }
   return {
     ask,
+    tryAsk,
     search,
     route,
     blockName,
