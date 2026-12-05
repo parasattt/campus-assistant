@@ -96,14 +96,28 @@ export function createMap({
     s += `<path class="campus-spine-line" d="M347 800 L334 735 L320 615 L318 460 L323 310 L325 155 L326 62"/>`;
     // blocks
     for (const b of ORDER) {
-      s += `<g class="blk${selB === b ? " sel" : ""}" data-act="block" data-b="${b}" style="--c:${col(b)};--map-index:${ORDER.indexOf(b)}" tabindex="0" role="button" aria-label="${esc(blockName(b))}">${shapes(b)}</g>`;
+      const hasFloorPlaces =
+        S.floor === 1 ||
+        LOC.some((l) => l.b === b && l.type !== "block" && l.f === S.floor);
+      const cls = [
+        "blk",
+        selB === b ? "sel" : "",
+        !hasFloorPlaces ? "floor-empty" : "",
+      ]
+        .filter(Boolean)
+        .join(" ");
+      s += `<g class="${cls}" data-act="block" data-b="${b}" style="--c:${col(b)};--map-index:${ORDER.indexOf(b)}" tabindex="0" role="button" aria-label="${esc(blockName(b))}">${shapes(b)}</g>`;
     }
-    // barrels with letters
+    // barrels with floor-aware lecture hall labels (A1/A2 through D1/D2)
     const bl: Record<string, string> = { 1: "A", 2: "B", 3: "C", 4: "D" };
     for (const k in BARREL) {
       const [x, y] = BARREL[k];
       const r = k === "2" ? 20 : k === "4" ? 22 : 26;
-      s += `<circle class="barrel" cx="${x}" cy="${y}" r="${r}" data-act="barrel" data-n="${k}" role="button" tabindex="0" aria-label="${esc(t("t_lecture_hall"))} ${bl[k]}1 / ${bl[k]}2"/><text class="barrel-t" x="${x}" y="${y}">${bl[k]}</text>`;
+      const hallLabel = S.floor <= 2 ? `${bl[k]}${S.floor}` : bl[k];
+      const ariaHall =
+        S.floor <= 2 ? `${bl[k]}${S.floor}` : `${bl[k]}1 / ${bl[k]}2`;
+      const barrelCls = S.floor > 2 ? "barrel floor-empty" : "barrel";
+      s += `<circle class="${barrelCls}" cx="${x}" cy="${y}" r="${r}" data-act="barrel" data-n="${k}" role="button" tabindex="0" aria-label="${esc(t("t_lecture_hall"))} ${ariaHall}"/><text class="barrel-t${S.floor > 2 ? " floor-empty" : ""}" x="${x}" y="${y}">${hallLabel}</text>`;
     }
     // Wi-Fi rings
     s += `<g opacity=".8"><circle cx="342" cy="825" r="22" fill="none" stroke="#5A55C9" stroke-width="3"/><circle cx="342" cy="825" r="15" fill="none" stroke="#5A55C9" stroke-width="3"/></g>`;

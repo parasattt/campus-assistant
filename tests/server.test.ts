@@ -337,3 +337,35 @@ it("CLAR-QT1 asks clarifying questions over the API, resolves follow-ups, and pe
     }),
   ]);
 });
+
+it("MAP-QT1 serves 2D map geometry, floors, blocks, barrels, and multi-floor places", async () => {
+  const { request } = await http();
+  const floors = (await request.get("/api/v1/floors").expect(200)).body;
+  expect(floors).toEqual([1, 2, 3]);
+
+  const campus = campusSchema.parse(
+    (await request.get("/api/v1/campus").expect(200)).body,
+  );
+  expect(campus.order).toEqual(["I", "H", "G", "F", "E", "D", "C", "A", "B"]);
+  expect(Object.keys(campus.anchors).sort()).toEqual([
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H",
+    "I",
+  ]);
+  expect(Object.keys(campus.barrels).sort()).toEqual(["1", "2", "3", "4"]);
+
+  for (const floor of [1, 2, 3]) {
+    expect(
+      campus.places.some(
+        (place) =>
+          place.b === "D" && place.f === floor && place.type !== "block",
+      ),
+    ).toBe(true);
+  }
+});

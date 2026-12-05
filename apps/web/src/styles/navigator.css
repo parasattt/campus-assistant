@@ -1343,6 +1343,16 @@ button.st:hover {
   opacity: 0.25;
   pointer-events: none;
 }
+.blk.floor-empty:not(.sel) .bk {
+  opacity: 0.32;
+}
+.blk.floor-empty:not(.sel) .soft {
+  opacity: 0.18;
+}
+.barrel.floor-empty,
+.barrel-t.floor-empty {
+  opacity: 0.45;
+}
 .route-line {
   fill: none;
   stroke: var(--route);

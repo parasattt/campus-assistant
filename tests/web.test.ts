@@ -69,9 +69,13 @@ async function testBrowser() {
 
 type Browser = Awaited<ReturnType<typeof bootV2>>;
 function click(browser: Browser, selector: string) {
-  const button = browser.window.document.querySelector<HTMLElement>(selector);
+  const button = browser.window.document.querySelector<Element>(selector);
   if (!button) throw new Error("Missing control " + selector);
-  button.click();
+  if (button instanceof browser.window.HTMLElement) button.click();
+  else
+    button.dispatchEvent(
+      new browser.window.MouseEvent("click", { bubbles: true }),
+    );
 }
 function submit(browser: Browser, form: string, input: string, value: string) {
   const d = browser.window.document;
@@ -443,6 +447,98 @@ describe("Sprint 6 browser scenarios", () => {
     for (const opt of kkOpts) {
       expectCleanText(opt.textContent ?? "", "kk clarify opt");
     }
+    expect(browser.errors).toEqual([]);
+  });
+
+  it("MAP-QT1 explores the 2D campus map across floors 1F-3F, blocks, lecture barrels, POIs, and zoom controls", async () => {
+    const test = await testBrowser();
+    const browser = await test.open({});
+    const d = browser.window.document;
+    const svg = d.querySelector<SVGSVGElement>("#map")!;
+    const viewBoxWidth = () =>
+      Number(svg.getAttribute("viewBox")!.split(" ")[2]);
+
+    // Default 1F state: ground-floor note hidden, 1F barrels labeled A1-D1, all blocks active
+    expect(d.querySelector("#floornote")?.hasAttribute("hidden")).toBe(true);
+    expect(
+      Array.from(d.querySelectorAll("#map .barrel-t")).map(
+        (el) => el.textContent,
+      ),
+    ).toEqual(["A1", "B1", "C1", "D1"]);
+    expect(d.querySelectorAll("#map .blk.floor-empty")).toHaveLength(0);
+
+    // Click Block D on the 2D map -> opens sheet with 1F rooms
+    click(browser, '#map [data-act="block"][data-b="D"]');
+    expect(visible(browser, "#sheet")).toBe(true);
+    expect(d.querySelector("#sheet-t")?.textContent).toContain("Block D");
+    expect(d.querySelector("#sheet-b")?.textContent).toContain("D101");
+
+    // Switch to 2F -> floor note visible, barrels show A2-D2, 1F-only blocks dimmed, Block D shows 2F rooms
+    click(browser, '#floorseg [data-act="floor"][data-f="2"]');
+    expect(
+      d
+        .querySelector('#floorseg [data-act="floor"][data-f="2"]')
+        ?.getAttribute("aria-pressed"),
+    ).toBe("true");
+    expect(visible(browser, "#floornote")).toBe(true);
+    expect(
+      Array.from(d.querySelectorAll("#map .barrel-t")).map(
+        (el) => el.textContent,
+      ),
+    ).toEqual(["A2", "B2", "C2", "D2"]);
+    expect(
+      d
+        .querySelector('#map .blk[data-b="A"]')
+        ?.classList.contains("floor-empty"),
+    ).toBe(true);
+    expect(
+      d
+        .querySelector('#map .blk[data-b="D"]')
+        ?.classList.contains("floor-empty"),
+    ).toBe(false);
+    expect(d.querySelector("#sheet-b")?.textContent).toContain("D218");
+
+    // Switch to 3F -> Block D updates to 3F rooms and barrels reflect no 3F barrel halls
+    click(browser, '#floorseg [data-act="floor"][data-f="3"]');
+    expect(d.querySelector("#sheet-b")?.textContent).toContain("D301");
+    expect(
+      d
+        .querySelector('#map [data-act="barrel"][data-n="1"]')
+        ?.classList.contains("floor-empty"),
+    ).toBe(true);
+
+    // Open a room from the block sheet -> renders room-code decoder
+    click(browser, '#sheet-b [data-act="open"][data-id="D301"]');
+    expect(d.querySelector("#sheet-t")?.textContent).toContain("D301");
+    expect(d.querySelector("#sheet-b .dec")?.textContent).toContain("D");
+    expect(d.querySelector("#sheet-b .dec")?.textContent).toContain("3");
+
+    // Clicking barrel 1 on 1F opens A1 (D117), on 2F opens A2 (D218)
+    click(browser, '#floorseg [data-act="floor"][data-f="1"]');
+    click(browser, '#map [data-act="barrel"][data-n="1"]');
+    expect(d.querySelector("#sheet-t")?.textContent).toContain("D117");
+    click(browser, '#floorseg [data-act="floor"][data-f="2"]');
+    click(browser, '#map [data-act="barrel"][data-n="1"]');
+    expect(d.querySelector("#sheet-t")?.textContent).toContain("D218");
+
+    // Clicking a ground-floor POI opens its details sheet
+    click(browser, '#floorseg [data-act="floor"][data-f="1"]');
+    click(browser, '#map [data-act="poi"][data-id="b-lib"]');
+    expect(d.querySelector("#sheet-t")?.textContent).toContain("SDU Library");
+
+    // Zoom in reduces viewBox width, zoom out increases it
+    const w0 = viewBoxWidth();
+    click(browser, '[data-act="zin"]');
+    const wIn = viewBoxWidth();
+    expect(wIn).toBeLessThan(w0);
+    click(browser, '[data-act="zout"]');
+    expect(viewBoxWidth()).toBeGreaterThan(wIn);
+
+    // Kazakh localization of map floor note and sheet remains clean
+    click(browser, '[data-lang="kk"]');
+    click(browser, '#floorseg [data-act="floor"][data-f="2"]');
+    expectCleanDomText(browser, "#floornote", "kk");
+    expectCleanDomText(browser, "#sheet", "kk");
     expect(browser.errors).toEqual([]);
   });
 });
