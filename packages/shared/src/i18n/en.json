@@ -172,7 +172,6 @@
   "map_title": "Campus blocks",
   "map_sub": "The building runs along one corridor. Choose a block to see its rooms and services.",
   "legend": "On the map",
-  "floor_note": "{f}: no detailed floor plan yet. Choose a block to see its rooms on this floor.",
   "zoom_in": "Zoom in",
   "zoom_out": "Zoom out",
   "reset": "Show whole campus",

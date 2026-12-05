@@ -16,7 +16,6 @@ export function createMap({
   BYID,
   WING,
   blockName,
-  floorName,
   nameOf,
   isPhone,
 }: Pick<
@@ -32,7 +31,6 @@ export function createMap({
   | "LOC"
   | "BYID"
   | "blockName"
-  | "floorName"
   | "nameOf"
   | "isPhone"
 > & {
@@ -202,9 +200,6 @@ export function createMap({
     $$("#floorseg button").forEach((b) =>
       b.setAttribute("aria-pressed", String(Number(b.dataset.f) === S.floor)),
     );
-    const fn = $("#floornote");
-    fn.hidden = S.floor === 1;
-    fn.textContent = t("floor_note", { f: floorName(S.floor) });
     setVB();
   }
   function ptOf(l: Place): Point {

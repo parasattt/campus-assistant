@@ -458,8 +458,8 @@ describe("Sprint 6 browser scenarios", () => {
     const viewBoxWidth = () =>
       Number(svg.getAttribute("viewBox")!.split(" ")[2]);
 
-    // Default 1F state: ground-floor note hidden, 1F barrels labeled A1-D1, all blocks active
-    expect(d.querySelector("#floornote")?.hasAttribute("hidden")).toBe(true);
+    // Default 1F state: no floor-note banner, 1F barrels labeled A1-D1, all blocks active
+    expect(d.querySelector("#floornote")).toBeNull();
     expect(
       Array.from(d.querySelectorAll("#map .barrel-t")).map(
         (el) => el.textContent,
@@ -473,14 +473,14 @@ describe("Sprint 6 browser scenarios", () => {
     expect(d.querySelector("#sheet-t")?.textContent).toContain("Block D");
     expect(d.querySelector("#sheet-b")?.textContent).toContain("D101");
 
-    // Switch to 2F -> floor note visible, barrels show A2-D2, 1F-only blocks dimmed, Block D shows 2F rooms
+    // Switch to 2F -> barrels show A2-D2, 1F-only blocks dimmed, Block D shows 2F rooms
     click(browser, '#floorseg [data-act="floor"][data-f="2"]');
     expect(
       d
         .querySelector('#floorseg [data-act="floor"][data-f="2"]')
         ?.getAttribute("aria-pressed"),
     ).toBe("true");
-    expect(visible(browser, "#floornote")).toBe(true);
+    expect(d.querySelector("#floornote")).toBeNull();
     expect(
       Array.from(d.querySelectorAll("#map .barrel-t")).map(
         (el) => el.textContent,
@@ -534,10 +534,9 @@ describe("Sprint 6 browser scenarios", () => {
     click(browser, '[data-act="zout"]');
     expect(viewBoxWidth()).toBeGreaterThan(wIn);
 
-    // Kazakh localization of map floor note and sheet remains clean
+    // Kazakh localization of map sheet remains clean
     click(browser, '[data-lang="kk"]');
     click(browser, '#floorseg [data-act="floor"][data-f="2"]');
-    expectCleanDomText(browser, "#floornote", "kk");
     expectCleanDomText(browser, "#sheet", "kk");
     expect(browser.errors).toEqual([]);
   });

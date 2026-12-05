@@ -1455,16 +1455,6 @@ button.st:hover {
   background: var(--ink);
   color: var(--bg);
 }
-.mapnote {
-  max-width: 260px;
-  font-size: 12px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 7px 10px;
-  color: var(--ink-2);
-  box-shadow: var(--shadow);
-}
 
 /* sheet */
 .sheet {

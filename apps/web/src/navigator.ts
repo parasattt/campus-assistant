@@ -144,7 +144,6 @@ export async function mountNavigator(
     BYID,
     WING,
     blockName,
-    floorName,
     nameOf,
     isPhone,
   });
