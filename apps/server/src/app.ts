@@ -115,6 +115,7 @@ export async function buildApp(
           response.setHeader("Cache-Control", "no-cache");
       },
     });
+    app.get("/privacy", (_request, reply) => reply.sendFile("privacy.html"));
   }
   return app;
 }

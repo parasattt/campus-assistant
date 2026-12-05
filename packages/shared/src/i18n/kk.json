@@ -223,5 +223,6 @@
   "clarify_opt_where": "{p} қайда?",
   "clarify_opt_route_to": "{p} бару жолы",
   "clarify_opt_route_from_to": "Бағыт: {a} → {b}",
-  "clarify_opt_route_label": "Бағыт: {a} → {b}"
+  "clarify_opt_route_label": "Бағыт: {a} → {b}",
+  "privacy_link": "Құпиялылық саясаты"
 }

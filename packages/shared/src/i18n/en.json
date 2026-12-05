@@ -223,5 +223,6 @@
   "clarify_opt_where": "Where is {p}?",
   "clarify_opt_route_to": "Route to {p}",
   "clarify_opt_route_from_to": "From {a} to {b}",
-  "clarify_opt_route_label": "Route: {a} → {b}"
+  "clarify_opt_route_label": "Route: {a} → {b}",
+  "privacy_link": "Privacy Policy"
 }

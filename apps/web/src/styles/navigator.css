@@ -1607,6 +1607,11 @@ button.st:hover {
   color: var(--ink-3);
   line-height: 1.5;
 }
+.foot a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 
 /* phone */
 @media (max-width: 899px) {

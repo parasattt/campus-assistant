@@ -223,5 +223,6 @@
   "clarify_opt_where": "Где {p}?",
   "clarify_opt_route_to": "Маршрут до {p}",
   "clarify_opt_route_from_to": "Из {a} в {b}",
-  "clarify_opt_route_label": "Маршрут: {a} → {b}"
+  "clarify_opt_route_label": "Маршрут: {a} → {b}",
+  "privacy_link": "Политика конфиденциальности"
 }
