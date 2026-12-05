@@ -441,6 +441,7 @@ it("MAP-QT1 serves 2D map geometry, floors, blocks, barrels, and multi-floor pla
   for (const fl of [1, 2, 3]) {
     expect(byId[`I${fl}09`].pos![1]).toBeLessThan(byId[`I${fl}10`].pos![1]);
     expect(byId[`I${fl}10`].pos![1]).toBeLessThan(byId[`I${fl}11`].pos![1]);
+    expect(byId[`I${fl}11`].pos![1]).toBeLessThan(byId[`I${fl}12`].pos![1]);
   }
   expect(byId["i-back"]).toMatchObject({
     b: "I",

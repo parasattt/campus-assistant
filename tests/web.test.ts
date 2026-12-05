@@ -629,14 +629,17 @@ describe("Sprint 6 browser scenarios", () => {
     const routePath = d.querySelector("#map .route-line")?.getAttribute("d");
     expect(routePath).toBe("M414 852 L336 800 L316 680 L288 678 L288 702");
 
-    // Block I renders on map with left wing (3x3 on 1F, 3+5 on 2F/3F), right vertical rooms (*09/*10/*11), dual-door note, and 1F back entrance
+    // Block I renders on map with left wing (3x3 on 1F, 3+5 on 2F/3F), right vertical rooms (*09/*10-*11/*12), dual-door note, and 1F back entrance
     click(browser, '#map [data-act="block"][data-b="I"]');
-    expect(d.querySelectorAll("#map .room-hit")).toHaveLength(9);
+    expect(d.querySelectorAll("#map .room-hit")).toHaveLength(10);
     click(browser, '#map .room-hit[data-id="I110"]');
     expect(d.querySelector("#sheet-t")?.textContent).toContain("I110");
     expect(d.querySelector("#sheet-b")?.textContent).toContain("I111");
+    click(browser, '#map .room-hit[data-id="I112"]');
+    expect(d.querySelector("#sheet-t")?.textContent).toContain("I112");
+    expect(d.querySelector("#sheet-b")?.textContent).not.toContain("I111");
     click(browser, '#floorseg [data-act="floor"][data-f="2"]');
-    expect(d.querySelectorAll("#map .room-hit")).toHaveLength(11);
+    expect(d.querySelectorAll("#map .room-hit")).toHaveLength(12);
     click(browser, '#floorseg [data-act="floor"][data-f="1"]');
     click(browser, '#map [data-act="poi"][data-id="i-back"]');
     expect(d.querySelector("#sheet-t")?.textContent).toContain("Back Entrance");

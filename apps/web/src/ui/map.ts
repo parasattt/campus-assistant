@@ -59,7 +59,7 @@ export function createMap({
           S.floor === 1
             ? "M219 -65v28M259 -67v28"
             : "M202 -64v27M227 -65v27M251 -67v28M276 -68v29";
-        return `<path class="bk" d="M178 -62 300 -70v30L178 -36z"/><path class="bk" d="M178 -28h122v32H178z"/><path class="bk" d="M342 -90h34v36h-34z"/><path class="bk" d="M342 -50h34v56h-34z"/><g class="cell"><path d="${topDivs}M219 -28v32M259 -28v32"/></g>`;
+        return `<path class="bk" d="M178 -62 300 -70v30L178 -36z"/><path class="bk" d="M178 -28h122v32H178z"/><path class="bk" d="M342 -98h34v30h-34z"/><path class="bk" d="M342 -64h34v48h-34z"/><path class="bk" d="M342 -12h34v30h-34z"/><g class="cell"><path d="${topDivs}M219 -28v32M259 -28v32"/></g>`;
       }
       case "H": {
         const topDivs =
@@ -146,9 +146,9 @@ export function createMap({
             (selB === "I" && (isBottomI || S.floor === 1)));
         const w = isRightVert ? 30 : wide ? 36 : 21;
         const h = isRightVert
-          ? ry < -52
-            ? 30
-            : 22
+          ? ry < -64 || ry > -12
+            ? 26
+            : 20
           : isBottomH || isBottomI
             ? 26
             : 22;
