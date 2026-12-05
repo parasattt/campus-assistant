@@ -204,5 +204,20 @@
   "acct_google_unavailable": "Google sign-in is unavailable.",
   "chat_synced": "Account data is synced.",
   "campus_load_error": "Could not load campus data. Reload to retry.",
-  "acct_email": "University email"
+  "acct_email": "University email",
+  "clarify_group": "Clarification options",
+  "clarify_place": "Several places match “{q}”. Which one did you mean?",
+  "clarify_room_block": "Room {n} exists in multiple blocks. Which block do you need?",
+  "clarify_route_start": "Several places match “{q}”. Which starting point did you mean?",
+  "clarify_route_end": "Several places match “{q}”. Which destination did you mean?",
+  "clarify_two_places": "You mentioned {a} and {b}. Would you like a route between them or details about one of them?",
+  "clarify_which_room": "Which classroom are you looking for? Type a room code like D218 or pick a block below.",
+  "clarify_which_block": "Which campus block are you looking for?",
+  "clarify_which_floor_block": "Which block’s {f} are you looking for?",
+  "clarify_vague": "Your request is a bit broad. Could you clarify what you need—a room, a route, or a campus service?",
+  "clarify_route_dest": "Where would you like directions to? Pick a popular place or type a room code.",
+  "clarify_opt_where": "Where is {p}?",
+  "clarify_opt_route_to": "Route to {p}",
+  "clarify_opt_route_from_to": "From {a} to {b}",
+  "clarify_opt_route_label": "Route: {a} → {b}"
 }

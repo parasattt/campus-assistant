@@ -396,4 +396,53 @@ describe("Sprint 6 browser scenarios", () => {
     ).toContain("2nd floor");
     expect(offline.errors).toEqual([]);
   });
+
+  it("CLAR-QT1 renders clarification options for ambiguous queries and resolves both clicks and typed replies", async () => {
+    const test = await testBrowser();
+    const browser = await test.open({});
+    const d = browser.window.document;
+    click(browser, '[data-tab="ask"]');
+
+    // Clickable clarification option for ambiguous room route
+    submit(browser, "#askform", "#askq", "How do I get to 201?");
+    await until(() => count(browser) === 1);
+    const options = Array.from(
+      d.querySelectorAll<HTMLButtonElement>(".msg.bot:last-child .clarify-opt"),
+    );
+    expect(options.length).toBeGreaterThanOrEqual(4);
+    const f201Option = options.find((btn) => btn.textContent?.includes("F201"));
+    expect(f201Option).toBeTruthy();
+    f201Option!.click();
+    await until(() => count(browser) === 2);
+    expect(
+      d.querySelector(".msg.bot:last-child .steps")?.textContent,
+    ).toContain("F201");
+
+    // Typed disambiguation reply after ambiguous place query
+    submit(browser, "#askform", "#askq", "Where is back entrance?");
+    await until(() => count(browser) === 3);
+    expect(d.querySelectorAll(".msg.bot:last-child .clarify-opt")).toHaveLength(
+      2,
+    );
+    submit(browser, "#askform", "#askq", "Block G");
+    await until(() => count(browser) === 4);
+    expect(d.querySelector(".msg.bot:last-child")?.textContent).toContain(
+      "Back Entrance (Block G)",
+    );
+
+    // Kazakh clarification renders clean text
+    click(browser, '[data-lang="kk"]');
+    submit(browser, "#askform", "#askq", "201 қайда?");
+    await until(() => count(browser) === 5);
+    const kkOpts = d.querySelectorAll(".msg.bot:last-child .clarify-opt");
+    expect(kkOpts.length).toBeGreaterThanOrEqual(4);
+    expectCleanText(
+      d.querySelector(".msg.bot:last-child > span")?.textContent ?? "",
+      "kk clarify text",
+    );
+    for (const opt of kkOpts) {
+      expectCleanText(opt.textContent ?? "", "kk clarify opt");
+    }
+    expect(browser.errors).toEqual([]);
+  });
 });
