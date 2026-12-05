@@ -3,8 +3,6 @@ import type {
   AnswerContent,
   AskInput,
   Campus,
-  ClarifyContent,
-  ClarifyOption,
   Language,
   Place,
   Route,
@@ -14,6 +12,7 @@ import { translate, translatedList } from "./i18n";
 type Block = Place["b"];
 type Draft = {
   text: string;
+  none?: true;
   content?: AnswerContent | null;
   focusId?: string | null;
   here?: string;
@@ -257,37 +256,7 @@ export function campusTools(campus: Campus, lang: Language) {
     if (best <= max) return 100 + (max - best) * 10;
     return 0;
   }
-  type ScoredPlace = {
-    l: Place;
-    matched: number;
-    tier: number;
-    identity: number;
-    total: number;
-    baseTotal: number;
-    allMatched: boolean;
-    exactCode: boolean;
-  };
-  type FragmentAnalysis =
-    | { kind: "none" }
-    | { kind: "unique"; place: Place }
-    | {
-        kind: "ambiguous";
-        places: Place[];
-        label: string;
-        roomNumber?: string;
-      };
-  function cleanFragment(s: string): string {
-    return s
-      .replace(/^(?:the|a|an)\s+/i, "")
-      .replace(/[?.!]+$/, "")
-      .trim();
-  }
-  function meaningfulTokens(q: string): string[] {
-    return norm(q)
-      .split(" ")
-      .filter((w) => w && !STOP.has(w));
-  }
-  function rankedSearch(q: string): ScoredPlace[] {
+  function search(q: string, limit: number): Place[] {
     const n = norm(q);
     if (!n) return [];
     const bm = n.match(
@@ -295,32 +264,10 @@ export function campusTools(campus: Campus, lang: Language) {
     );
     if (bm) {
       const L = CYR[bm[1]] || bm[1];
-      const blk = BYID["blk-" + L.toUpperCase()];
-      if (blk)
-        return [
-          {
-            l: blk,
-            matched: 1,
-            tier: 4,
-            identity: 2,
-            total: 404,
-            baseTotal: 400,
-            allMatched: true,
-            exactCode: true,
-          },
-        ];
+      if (BYID["blk-" + L.toUpperCase()])
+        return [BYID["blk-" + L.toUpperCase()]];
     }
-    const words = n.split(" ").filter(Boolean);
-    const toks = words.filter((w, idx) => {
-      if (!STOP.has(w)) return true;
-      const prev = words[idx - 1] ?? "";
-      const next = words[idx + 1] ?? "";
-      return (
-        /^[ai]$/.test(w) &&
-        (/^(?:block|блок|корпус)$/.test(prev) ||
-          /^(?:блогы|блок|block)$/.test(next))
-      );
-    });
+    const toks = n.split(" ").filter((w) => w && !STOP.has(w));
     if (!toks.length) return [];
     const codes = toks.filter((w) => /^[a-i]\d{2,3}$/.test(w));
     if (codes.length) {
@@ -329,23 +276,13 @@ export function campusTools(campus: Campus, lang: Language) {
           codes.includes((l.code || "").toLowerCase()) ||
           codes.includes((l.alt || "").toLowerCase()),
       );
-      if (ex.length)
-        return ex.map((l) => ({
-          l,
-          matched: codes.length,
-          tier: 4,
-          identity: 2,
-          total: 400 * codes.length,
-          baseTotal: 400 * codes.length,
-          allMatched: true,
-          exactCode: true,
-        }));
+      if (ex.length) return ex;
     }
     const cache = new Map<string, number>(),
       ranked = LOC.map((l) => {
         const scores = toks.map((w) => wordScore(l, w, cache)),
           matched = scores.filter(Boolean);
-        const exactNames = [
+        const names = [
           l.code,
           l.alt,
           l.n && l.n.en,
@@ -357,30 +294,23 @@ export function campusTools(campus: Campus, lang: Language) {
         ]
           .filter((value): value is string => Boolean(value))
           .map(norm);
-        const padded = " " + n + " ";
-        const identity =
-          exactNames.some((x) => x === n) ||
-          (l.n &&
-            [l.n.en, l.n.ru, l.n.kk]
-              .map(norm)
-              .some((x) => x.length >= 4 && padded.includes(" " + x + " ")))
-            ? 2
-            : exactNames.some((x) => x.startsWith(n))
-              ? 1
-              : 0;
-        const baseTotal = matched.reduce((a, b) => a + b, 0);
+        const identity = names.some((x) => x === n)
+          ? 2
+          : names.some((x) => x.startsWith(n))
+            ? 1
+            : 0;
         return {
           l,
           matched: matched.length,
           tier: matched.length ? Math.floor(Math.min(...matched) / 100) : 0,
           identity,
-          baseTotal,
-          total: baseTotal + (l.key ? 6 : 0) + (l.type === "block" ? 4 : 0),
-          allMatched: matched.length === toks.length,
-          exactCode: false,
+          total:
+            matched.reduce((a, b) => a + b, 0) +
+            (l.key ? 6 : 0) +
+            (l.type === "block" ? 4 : 0),
         };
       });
-    let out = ranked.filter((x) => x.allMatched);
+    let out = ranked.filter((x) => x.matched === toks.length);
     if (!out.length && toks.length > 1) out = ranked.filter((x) => x.matched); // retain the existing any-word fallback
     out.sort(
       (a, b) =>
@@ -394,336 +324,11 @@ export function campusTools(campus: Campus, lang: Language) {
           { numeric: true },
         ),
     );
-    return out;
+    return out.slice(0, limit).map((x) => x.l);
   }
-  function search(q: string, limit: number): Place[] {
-    return rankedSearch(q)
-      .slice(0, limit)
-      .map((x) => x.l);
-  }
-  function placeLabel(l: Place): string {
-    return l.type === "block"
-      ? blockName(l.b)
-      : l.type === "lecture_hall"
-        ? shortName(l)
-        : l.code || nameOf(l);
-  }
-  function placeQueryToken(l: Place): string {
-    return l.type === "block" ? blockName(l.b) : l.code || nameOf(l);
-  }
-  function analyzeFragment(fragment: string): FragmentAnalysis {
-    const cleaned = cleanFragment(fragment);
-    if (!cleaned) return { kind: "none" };
-    const direct = knownChatPlace(cleaned);
-    if (direct) return { kind: "unique", place: direct };
-    const scored = rankedSearch(cleaned);
-    if (!scored.length) return { kind: "none" };
-    if (scored.length === 1) return { kind: "unique", place: scored[0].l };
-    const top = scored[0];
-    if (top.exactCode && scored.filter((x) => x.exactCode).length === 1)
-      return { kind: "unique", place: top.l };
-    const exactNamed = scored.filter((x) => x.identity === 2 && x.allMatched);
-    if (exactNamed.length === 1)
-      return { kind: "unique", place: exactNamed[0].l };
-    const tied = scored.filter(
-      (x) =>
-        x.matched === top.matched &&
-        x.tier === top.tier &&
-        x.baseTotal === top.baseTotal,
-    );
-    const toks = meaningfulTokens(cleaned);
-    const label = toks.join(" ") || cleaned;
-    if (tied.length === 1 && top.allMatched)
-      return { kind: "unique", place: top.l };
-    const pool = tied.length > 1 ? tied : scored.slice(0, 6);
-    const blocksInPool = pool.filter((x) => x.l.type === "block");
-    if (blocksInPool.length === 1) {
-      const singleBlock = blocksInPool[0].l;
-      if (pool.every((x) => x.l.b === singleBlock.b))
-        return { kind: "unique", place: singleBlock };
-    }
-    const candidates =
-      blocksInPool.length >= 2 &&
-      pool.every(
-        (x) =>
-          x.l.type === "block" ||
-          x.l.type === "classroom" ||
-          x.l.type === "lecture_hall",
-      )
-        ? blocksInPool.map((x) => x.l)
-        : pool.map((x) => x.l);
-    const roomNum =
-      toks.length <= 2 ? toks.find((w) => /^\d{2,3}$/.test(w)) : undefined;
-    const allRoomsWithNum =
-      roomNum &&
-      candidates.every(
-        (l) =>
-          (l.type === "classroom" || l.type === "lecture_hall") &&
-          (l.code || "").slice(1) === roomNum,
-      );
-    return {
-      kind: "ambiguous",
-      places: candidates.slice(0, 6),
-      label: allRoomsWithNum ? roomNum : label,
-      roomNumber: allRoomsWithNum ? roomNum : undefined,
-    };
-  }
-  function clarifyDraft(
-    text: string,
-    prompt: string,
-    options: ClarifyOption[],
-  ): Draft {
-    return {
-      text,
-      content: { kind: "clarify", prompt, options: options.slice(0, 9) },
-      focusId: null,
-    };
-  }
-  function placeClarifyOptions(
-    places: readonly Place[],
-    makeQuery: (place: Place) => string,
-  ): ClarifyOption[] {
-    return places.slice(0, 6).map((l) => ({
-      id: l.id,
-      label: placeLabel(l),
-      detail: whereOf(l),
-      query: makeQuery(l),
-    }));
-  }
-  function blockClarifyOptions(
-    blocks: readonly Block[],
-    makeQuery: (place: Place) => string,
-  ): ClarifyOption[] {
-    return blocks
-      .map((b) => BYID["blk-" + b])
-      .filter((l): l is Place => Boolean(l))
-      .map((l) => ({
-        id: l.id,
-        label: blockName(l.b),
-        detail: FAC[l.b]?.[lang] ?? t("t_block"),
-        query: makeQuery(l),
-      }));
-  }
-  function routeDestClarification(): Draft {
-    const popular = ["b-lib", "e-redcanteen", "a-hall", "g-medical"]
-      .map((id) => BYID[id])
-      .filter((l): l is Place => Boolean(l));
-    return clarifyDraft(
-      t("clarify_route_dest"),
-      "route-destination",
-      placeClarifyOptions(popular, (l) =>
-        t("clarify_opt_route_to", { p: placeQueryToken(l) }),
-      ),
-    );
-  }
-  function genericClarification(raw: string, q: string): Draft | null {
-    const toks = meaningfulTokens(raw);
-    const isRouteOnly =
-      /^(?:route|directions?|navigate|way|маршрут|направление|бағыт|жол)$/u.test(
-        q,
-      ) ||
-      (toks.length > 0 &&
-        toks.every((w) =>
-          /^(?:route|directions?|navigate|way|get|go|walk|how|маршрут|пройти|дойти|добраться|попасть|бағыт|барамын|бару|жету|жол)$/u.test(
-            w,
-          ),
-        ));
-    if (isRouteOnly) return routeDestClarification();
-    const isGenericRoom =
-      toks.length > 0 &&
-      toks.every((w) =>
-        /^(?:room|rooms|class|classroom|classrooms|office|offices|аудитори\S*|кабинет\S*|класс\S*|бөлме\S*|сынып\S*)$/u.test(
-          w,
-        ),
-      );
-    if (isGenericRoom) {
-      return clarifyDraft(
-        t("clarify_which_room"),
-        "room-block",
-        blockClarifyOptions(["D", "E", "F", "G", "H", "I"], (l) =>
-          t("clarify_opt_where", { p: placeQueryToken(l) }),
-        ),
-      );
-    }
-    const isGenericBlock =
-      toks.length > 0 &&
-      toks.every((w) =>
-        /^(?:block|blocks|building|buildings|блок\S*|корпус\S*|ғимарат\S*)$/u.test(
-          w,
-        ),
-      );
-    if (isGenericBlock) {
-      return clarifyDraft(
-        t("clarify_which_block"),
-        "campus-block",
-        blockClarifyOptions(
-          ["A", "B", "C", "D", "E", "F", "G", "H", "I"],
-          (l) => t("clarify_opt_where", { p: placeQueryToken(l) }),
-        ),
-      );
-    }
-    const floorMatch = q.match(
-      /^(?:(?:floor|level|этаж|қабат)\s*([1-3])|([1-3])(?:st|nd|rd)?\s*(?:floor|level|этаж|қабат)|(?:first|первый|бірінші)\s*(?:floor|этаж|қабат)|(?:second|второй|екінші)\s*(?:floor|этаж|қабат)|(?:third|третий|үшінші)\s*(?:floor|этаж|қабат))$/u,
-    );
-    if (floorMatch) {
-      const f = floorMatch[1]
-        ? Number(floorMatch[1])
-        : floorMatch[2]
-          ? Number(floorMatch[2])
-          : /first|первый|бірінші/u.test(q)
-            ? 1
-            : /second|второй|екінші/u.test(q)
-              ? 2
-              : 3;
-      const blocks = (["D", "E", "F", "G", "H", "I"] as const).filter((b) =>
-        LOC.some((l) => l.b === b && l.type !== "block" && l.f === f),
-      );
-      if (blocks.length >= 2) {
-        return clarifyDraft(
-          t("clarify_which_floor_block", { f: floorName(f) }),
-          `floor-${f}`,
-          blockClarifyOptions(blocks, (l) =>
-            t("clarify_opt_where", { p: placeQueryToken(l) }),
-          ),
-        );
-      }
-    }
-    return null;
-  }
-  function resolveClarification(
-    raw: string,
-    clarification: ClarifyContent,
-    input: AskInput,
-  ): Draft | null {
-    const q = norm(raw);
-    if (!q) return null;
-    if (clarification.options.some((opt) => norm(opt.query) === q)) return null;
-    const nextInput: AskInput = { ...input, clarification: null };
-    const ordinalMap: Record<string, number> = {
-      first: 0,
-      "1st": 0,
-      one: 0,
-      первый: 0,
-      первая: 0,
-      первое: 0,
-      бірінші: 0,
-      second: 1,
-      "2nd": 1,
-      two: 1,
-      второй: 1,
-      вторая: 1,
-      второе: 1,
-      екінші: 1,
-      third: 2,
-      "3rd": 2,
-      three: 2,
-      третий: 2,
-      третья: 2,
-      третье: 2,
-      үшінші: 2,
-      fourth: 3,
-      "4th": 3,
-      четвертый: 3,
-      четвертая: 3,
-      төртінші: 3,
-      fifth: 4,
-      "5th": 4,
-      пятый: 4,
-      бесінші: 4,
-      sixth: 5,
-      "6th": 5,
-      шестой: 5,
-      алтыншы: 5,
-    };
-    const numMatch = q.match(/^([1-9])$/);
-    if (numMatch) {
-      const idx = Number(numMatch[1]) - 1;
-      if (idx >= 0 && idx < clarification.options.length)
-        return ruleAnswer(clarification.options[idx].query, nextInput);
-    }
-    const ordTokens = q
-      .split(" ")
-      .filter((w) => w && !/^(?:the|option|number|вариант|нұсқа|№)$/.test(w));
-    if (ordTokens.length === 1 && ordTokens[0] in ordinalMap) {
-      const idx = ordinalMap[ordTokens[0]];
-      if (idx < clarification.options.length)
-        return ruleAnswer(clarification.options[idx].query, nextInput);
-    }
-    // Exact label or place code/id match against options
-    const exactOpt = clarification.options.filter((opt) => {
-      const place = opt.id ? knownChatPlace(opt.id) : null;
-      return (
-        norm(opt.label) === q ||
-        (opt.id && opt.id.toLowerCase() === q) ||
-        (place?.code && place.code.toLowerCase() === q) ||
-        (place?.alt && place.alt.toLowerCase() === q)
-      );
-    });
-    if (exactOpt.length === 1) return ruleAnswer(exactOpt[0].query, nextInput);
-
-    // Block disambiguator (e.g. "F", "Block F", "блок G", "F блогы")
-    const blockMatch =
-      q.match(
-        /^(?:(?:in |at |from |to |в |из |до )?(?:block |блок |корпус )?)([a-iа-яі])(?: блогы| блок| block)?$/u,
-      ) ||
-      q.match(/(?:^|\s)(?:block|блок|корпус)\s+([a-iа-яі])(?:\s|$)/u) ||
-      q.match(/(?:^|\s)([a-i])\s+блог(?:ы|ында|ыма)?(?:\s|$)/u);
-    if (blockMatch && q.split(" ").length <= 4) {
-      const blk = (CYR[blockMatch[1]] || blockMatch[1]).toUpperCase();
-      const byBlock = clarification.options.filter(
-        (opt) => opt.id && knownChatPlace(opt.id)?.b === blk,
-      );
-      if (byBlock.length === 1) return ruleAnswer(byBlock[0].query, nextInput);
-      if (byBlock.length >= 2 && byBlock.length < clarification.options.length)
-        return clarifyDraft(
-          t("clarify_place", { q: raw.trim() }),
-          clarification.prompt,
-          byBlock,
-        );
-    }
-
-    // Floor disambiguator (e.g. "2nd floor", "3 этаж", "3-қабат")
-    const floorDisamb = q.match(
-      /(?:^|\s)(?:([1-3])(?:st|nd|rd)?\s*(?:floor|level|этаж|қабат)|(?:floor|level|этаж|қабат)\s*([1-3]))(?:\s|$)/u,
-    );
-    if (floorDisamb && q.split(" ").length <= 4) {
-      const fl = Number(floorDisamb[1] || floorDisamb[2]);
-      const byFloor = clarification.options.filter(
-        (opt) => opt.id && knownChatPlace(opt.id)?.f === fl,
-      );
-      if (byFloor.length === 1) return ruleAnswer(byFloor[0].query, nextInput);
-      if (byFloor.length >= 2 && byFloor.length < clarification.options.length)
-        return clarifyDraft(
-          t("clarify_place", { q: raw.trim() }),
-          clarification.prompt,
-          byFloor,
-        );
-    }
-
-    // Short keyword disambiguator (e.g. "coffee", "canteen", "hall", "main", "mini")
-    const toks = meaningfulTokens(raw);
-    const hasNewIntent =
-      /^(?:where|how|from|route|directions|где|как|из|маршрут|қалай)/u.test(q);
-    if (toks.length >= 1 && toks.length <= 3 && !hasNewIntent) {
-      const cache = new Map<string, number>();
-      const matched = clarification.options.filter((opt) => {
-        const optText = norm(opt.label + " " + (opt.detail ?? ""));
-        const place = opt.id ? knownChatPlace(opt.id) : null;
-        return toks.every(
-          (w) =>
-            optText.includes(w) ||
-            (place !== null && wordScore(place, w, cache) >= 200),
-        );
-      });
-      if (matched.length === 1) return ruleAnswer(matched[0].query, nextInput);
-      if (matched.length >= 2 && matched.length < clarification.options.length)
-        return clarifyDraft(
-          t("clarify_place", { q: raw.trim() }),
-          clarification.prompt,
-          matched,
-        );
-    }
-    return null;
+  function resolve(text: string): Place | null {
+    const r = search(text, 1);
+    return r[0] || null;
   }
   function bfs(a: Block, b: Block): Block[] {
     const q: Block[][] = [[a]],
@@ -850,6 +455,13 @@ export function campusTools(campus: Campus, lang: Language) {
   function hopsLabel(h: number): string {
     return h === 0 ? t("hops0") : h === 1 ? t("hops1") : t("hopsn", { n: h });
   }
+  function resolveLoose(s: string): Place | null {
+    s = s
+      .replace(/^(the|a)\s+/i, "")
+      .replace(/[?.!]+$/, "")
+      .trim();
+    return resolve(s);
+  }
   function knownChatPlace(id: string | null | undefined): Place | null {
     return typeof id === "string" &&
       Object.prototype.hasOwnProperty.call(BYID, id)
@@ -938,8 +550,16 @@ export function campusTools(campus: Campus, lang: Language) {
     );
   }
   function chatStartPlace(fragment: string): Place | null {
-    const res = analyzeFragment(fragment);
-    return res.kind === "unique" ? res.place : null;
+    const q = norm(fragment),
+      codes = q.split(" ").filter((w) => /^[a-z]\d{1,4}$/.test(w));
+    if (codes.length) {
+      const hits = mentionedChatPlaces(fragment, LOC);
+      return hits.length === 1 ? hits[0] : null;
+    }
+    const hits = mentionedChatPlaces(fragment, LOC);
+    if (hits.length === 1) return hits[0];
+    const results = search(fragment, 2);
+    return results.length === 1 ? results[0] : null;
   }
   function chatOrigin(raw: string, q: string): string | null {
     const m =
@@ -995,29 +615,14 @@ export function campusTools(campus: Campus, lang: Language) {
     }
     if (sourceRef) {
       if (!focus) return { text: t("ctx_missing"), focusId: null };
-      const destAnalysis = analyzeFragment(sourceRef[1]);
-      if (destAnalysis.kind === "ambiguous") {
-        const text = destAnalysis.roomNumber
-          ? t("clarify_room_block", { n: destAnalysis.roomNumber })
-          : t("clarify_route_end", { q: destAnalysis.label });
-        return clarifyDraft(
-          text,
-          "route-end:" + destAnalysis.label,
-          placeClarifyOptions(destAnalysis.places, (l) =>
-            t("clarify_opt_route_from_to", {
-              a: placeQueryToken(focus),
-              b: placeQueryToken(l),
-            }),
-          ),
-        );
-      }
-      if (destAnalysis.kind === "none")
+      const destination = chatStartPlace(sourceRef[1]);
+      if (!destination)
         return {
           text: t("ctx_unknown_end", { p: sourceRef[1] }),
           focusId: focus.id,
         };
-      const answer = routeAnswer(focus, destAnalysis.place, false);
-      return { ...answer, focusId: destAnalysis.place.id };
+      const answer = routeAnswer(focus, destination, false);
+      return { ...answer, focusId: destination.id };
     }
     const origin = chatOrigin(raw, q),
       fromOnly =
@@ -1084,28 +689,7 @@ export function campusTools(campus: Campus, lang: Language) {
       ((routeIntent && ref) || fromOnly || (origin && ref) || implicitRoute) &&
       (!differentPlace || !!origin)
     ) {
-      if (!focus) {
-        if (implicitRoute && !ref && !origin) return routeDestClarification();
-        return { text: t("ctx_missing"), focusId: null };
-      }
-      if (origin) {
-        const startAnalysis = analyzeFragment(origin);
-        if (startAnalysis.kind === "ambiguous") {
-          const text = startAnalysis.roomNumber
-            ? t("clarify_room_block", { n: startAnalysis.roomNumber })
-            : t("clarify_route_start", { q: startAnalysis.label });
-          return clarifyDraft(
-            text,
-            "route-start:" + startAnalysis.label,
-            placeClarifyOptions(startAnalysis.places, (l) =>
-              t("clarify_opt_route_from_to", {
-                a: placeQueryToken(l),
-                b: placeQueryToken(focus),
-              }),
-            ),
-          );
-        }
-      }
+      if (!focus) return { text: t("ctx_missing"), focusId: null };
       const start = origin
         ? chatStartPlace(origin)
         : here && knownChatPlace(here) && here !== focus.id
@@ -1120,11 +704,7 @@ export function campusTools(campus: Campus, lang: Language) {
       return { ...answer, focusId: focus.id };
     }
     if ((floor || block) && !differentPlace && (!cat || ref)) {
-      if (!focus) {
-        if (!ref && !/(?:^|\s)(?:what|which|какой|каком|қай)(?:\s|$)/u.test(q))
-          return null;
-        return { text: t("ctx_missing"), focusId: null };
-      }
+      if (!focus) return { text: t("ctx_missing"), focusId: null };
       if (floor && focus.type === "block")
         return { text: t("ctx_floor_block"), focusId: focus.id };
       const text = floor
@@ -1160,7 +740,7 @@ export function campusTools(campus: Campus, lang: Language) {
     if (Object.prototype.hasOwnProperty.call(answer, "focusId"))
       return knownChatPlace(answer.focusId)?.id ?? null;
     const c = answer.content;
-    if (!c || c.kind === "clarify") return null;
+    if (!c) return null;
     if (c.kind === "route") return knownChatPlace(c.to) ? c.to : null;
 
     const places = c.items
@@ -1197,59 +777,20 @@ export function campusTools(campus: Campus, lang: Language) {
       return { text: t("bot_hello") };
     if (/print|печат|принтер|басып шығар/.test(q))
       return { text: t("bot_print") };
-    if (input.clarification) {
-      const clarified = resolveClarification(raw, input.clarification, input);
-      if (clarified) return clarified;
-    }
     const followUp = contextualAnswer(raw, input);
     if (followUp) return followUp;
     // explicit "from A to B"
     let m =
       raw.match(/from\s+(.+?)\s+to\s+(.+?)[?.!]*$/i) ||
       raw.match(/(?:^|\s)из\s+(.+?)\s+(?:в|во|до|к|на)\s+(.+?)[?.!]*$/i) ||
-      raw.match(
-        /^(?:(?:route|маршрут|бағыт)\s*:\s*)?(.+?)\s*(?:→|->)\s*(.+?)[?.!]*$/i,
-      ) ||
+      raw.match(/^(.+?)\s*(?:→|->)\s*(.+?)[?.!]*$/) ||
       raw.match(
         /^(\S+?)[\s-]*(?:дан|ден|тан|тен|нан|нен)\s+(.+?)(?:\s+(?:қалай|дейін|бару|жету).*)?[?.!]*$/i,
       );
     if (m) {
-      const a = analyzeFragment(m[1]),
-        b = analyzeFragment(m[2]);
-      if (a.kind === "unique" && b.kind === "unique")
-        return routeAnswer(a.place, b.place, false);
-      if (a.kind === "ambiguous" && b.kind !== "none") {
-        const destText =
-          b.kind === "unique" ? placeQueryToken(b.place) : cleanFragment(m[2]);
-        const text = a.roomNumber
-          ? t("clarify_room_block", { n: a.roomNumber })
-          : t("clarify_route_start", { q: a.label });
-        return clarifyDraft(
-          text,
-          "route-start:" + a.label,
-          placeClarifyOptions(a.places, (l) =>
-            t("clarify_opt_route_from_to", {
-              a: placeQueryToken(l),
-              b: destText,
-            }),
-          ),
-        );
-      }
-      if (a.kind === "unique" && b.kind === "ambiguous") {
-        const text = b.roomNumber
-          ? t("clarify_room_block", { n: b.roomNumber })
-          : t("clarify_route_end", { q: b.label });
-        return clarifyDraft(
-          text,
-          "route-end:" + b.label,
-          placeClarifyOptions(b.places, (l) =>
-            t("clarify_opt_route_from_to", {
-              a: placeQueryToken(a.place),
-              b: placeQueryToken(l),
-            }),
-          ),
-        );
-      }
+      const a = resolveLoose(m[1]),
+        b = resolveLoose(m[2]);
+      if (a && b) return routeAnswer(a, b, false);
     }
     // "how do I get to X"
     m =
@@ -1263,86 +804,21 @@ export function campusTools(campus: Campus, lang: Language) {
         /^(.+?)\s+(?:қалай\s+(?:барамын|баруға|барам|жетемін|барады)|бару жолы|дейін жол).*$/i,
       );
     if (m) {
-      const b = analyzeFragment(m[1]);
-      if (b.kind === "unique") {
-        const a =
-          here && BYID[here] && here !== b.place.id ? BYID[here] : entrance;
-        return routeAnswer(a, b.place, a.id === "c-entrance");
-      }
-      if (b.kind === "ambiguous") {
-        const text = b.roomNumber
-          ? t("clarify_room_block", { n: b.roomNumber })
-          : t("clarify_route_end", { q: b.label });
-        return clarifyDraft(
-          text,
-          "route-end:" + b.label,
-          placeClarifyOptions(b.places, (l) =>
-            t("clarify_opt_route_to", { p: placeQueryToken(l) }),
-          ),
-        );
+      const b = resolveLoose(m[1]);
+      if (b) {
+        const a = here && BYID[here] && here !== b.id ? BYID[here] : entrance;
+        return routeAnswer(a, b, a.id === "c-entrance");
       }
     }
-    const generic = genericClarification(raw, q);
-    if (generic) return generic;
     const cat = catOf(q);
     if (cat) {
-      const hasProximity =
-        /\b(?:near|nearby|at|around|close to)\b|рядом|поблизости|возле|около|жанында|маңында|қасында/u.test(
-          q,
-        );
-      if (!hasProximity) {
-        const toks = meaningfulTokens(raw);
-        const isBareCategory =
-          toks.length === 1 &&
-          /^(?:food|eat|eating|hungry|lunch|canteen|cafeteria|meal|snack|coffee|cafe|drink|study|library|wifi|quiet|read|doctor|medical|sick|health|nurse|shop|market|buy|store|sport|tennis|еда|поесть|обед|столовая|кофе|кафе|учеба|библиотека|врач|медпункт|магазин|маркет|спорт|теннис|тамақ|асхана|оқу|кітапхана|дәрігер|дүкен)$/u.test(
-            toks[0],
-          );
-        if (!isBareCategory) {
-          const specific = analyzeFragment(raw);
-          if (specific.kind === "unique" && specific.place.n) {
-            return {
-              text: t("bot_one"),
-              content: {
-                kind: "places",
-                items: [placeSnapshot(specific.place)],
-              },
-              focusId: specific.place.id,
-            };
-          }
-          if (specific.kind === "ambiguous" && toks.length >= 2) {
-            return clarifyDraft(
-              t("clarify_place", { q: specific.label }),
-              "place:" + specific.label,
-              placeClarifyOptions(specific.places, (l) =>
-                t("clarify_opt_where", { p: placeQueryToken(l) }),
-              ),
-            );
-          }
-        }
-      }
       const lm =
         raw.match(/\b(?:near|at|around|close to)\s+(.+?)[?.!]*$/i) ||
         raw.match(/(?:рядом с|возле|около|недалеко от|у)\s+(.+?)[?.!]*$/i) ||
         raw.match(
           /^(.+?)[\s-]*(?:жанында|маңында|қасында|жанындағы|маңындағы)/i,
         );
-      let at: Place | null = null;
-      if (lm) {
-        const anchor = analyzeFragment(lm[1]);
-        if (anchor.kind === "ambiguous") {
-          const text = anchor.roomNumber
-            ? t("clarify_room_block", { n: anchor.roomNumber })
-            : t("clarify_place", { q: anchor.label });
-          return clarifyDraft(
-            text,
-            "near:" + anchor.label,
-            placeClarifyOptions(anchor.places, (l) =>
-              raw.replace(lm[1].trim(), placeQueryToken(l)),
-            ),
-          );
-        }
-        if (anchor.kind === "unique") at = anchor.place;
-      }
+      let at = lm ? resolveLoose(lm[1]) : null;
       if (at && CATMATCH[cat](at)) at = null;
       if (!at && here && BYID[here]) at = BYID[here];
       if (at) {
@@ -1364,93 +840,13 @@ export function campusTools(campus: Campus, lang: Language) {
         content: { kind: "places", items: all.map((l) => placeSnapshot(l)) },
       };
     }
-    const toks = meaningfulTokens(raw);
-    const codeTokens = [
-      ...new Set(toks.filter((w) => /^[a-i]\d{2,3}$/.test(w))),
-    ];
-    if (codeTokens.length === 2) {
-      const pair = codeTokens
-        .map((c) =>
-          LOC.find(
-            (l) =>
-              (l.code || "").toLowerCase() === c ||
-              (l.alt || "").toLowerCase() === c,
-          ),
-        )
-        .filter((l): l is Place => Boolean(l));
-      if (pair.length === 2 && pair[0].id !== pair[1].id) {
-        const [p1, p2] = pair;
-        return clarifyDraft(
-          t("clarify_two_places", { a: shortName(p1), b: shortName(p2) }),
-          `pair:${p1.id}:${p2.id}`,
-          [
-            {
-              label: t("clarify_opt_route_label", {
-                a: shortName(p1),
-                b: shortName(p2),
-              }),
-              query: t("clarify_opt_route_from_to", {
-                a: placeQueryToken(p1),
-                b: placeQueryToken(p2),
-              }),
-            },
-            {
-              label: t("clarify_opt_route_label", {
-                a: shortName(p2),
-                b: shortName(p1),
-              }),
-              query: t("clarify_opt_route_from_to", {
-                a: placeQueryToken(p2),
-                b: placeQueryToken(p1),
-              }),
-            },
-            {
-              id: p1.id,
-              label: placeLabel(p1),
-              detail: whereOf(p1),
-              query: t("clarify_opt_where", { p: placeQueryToken(p1) }),
-            },
-            {
-              id: p2.id,
-              label: placeLabel(p2),
-              detail: whereOf(p2),
-              query: t("clarify_opt_where", { p: placeQueryToken(p2) }),
-            },
-          ],
-        );
-      }
-    }
-    const analyzed = analyzeFragment(raw);
-    if (analyzed.kind === "unique") {
+    const r = search(raw, 4);
+    if (r.length)
       return {
-        text: t("bot_one"),
-        content: { kind: "places", items: [placeSnapshot(analyzed.place)] },
-        focusId: analyzed.place.id,
+        text: r.length === 1 ? t("bot_one") : t("bot_found"),
+        content: { kind: "places", items: r.map((l) => placeSnapshot(l)) },
       };
-    }
-    if (analyzed.kind === "ambiguous") {
-      const text = analyzed.roomNumber
-        ? t("clarify_room_block", { n: analyzed.roomNumber })
-        : t("clarify_place", { q: analyzed.label });
-      return clarifyDraft(
-        text,
-        "place:" + analyzed.label,
-        placeClarifyOptions(analyzed.places, (l) =>
-          t("clarify_opt_where", { p: placeQueryToken(l) }),
-        ),
-      );
-    }
-    if (!toks.length) {
-      return clarifyDraft(
-        t("clarify_vague"),
-        "vague",
-        translatedList(lang, "ex").map((example) => ({
-          label: example,
-          query: example,
-        })),
-      );
-    }
-    return { text: t("bot_none") };
+    return { text: t("bot_none"), none: true };
   }
   function routeAnswer(a: Place, b: Place, fromEntrance: boolean): Draft {
     const R = route(a, b);
@@ -1472,8 +868,7 @@ export function campusTools(campus: Campus, lang: Language) {
       },
     };
   }
-  function ask(input: AskInput): Answer {
-    const draft = ruleAnswer(input.question, input) ?? { text: t("bot_none") };
+  function finish(input: AskInput, draft: Draft): Answer {
     return {
       text: draft.text,
       content: draft.content ?? null,
@@ -1481,8 +876,19 @@ export function campusTools(campus: Campus, lang: Language) {
       here: draft.here ?? input.here,
     };
   }
+  function ask(input: AskInput): Answer {
+    return finish(
+      input,
+      ruleAnswer(input.question, input) ?? { text: t("bot_none") },
+    );
+  }
+  function tryAsk(input: AskInput): Answer | null {
+    const draft = ruleAnswer(input.question, input);
+    return draft && !draft.none ? finish(input, draft) : null;
+  }
   return {
     ask,
+    tryAsk,
     search,
     route,
     blockName,

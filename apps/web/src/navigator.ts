@@ -963,9 +963,6 @@ export async function mountNavigator(
       case "askex":
         ask(a.textContent ?? "");
         break;
-      case "clarify":
-        ask(a.dataset.q ?? "", true);
-        break;
       case "account":
         openAccount();
         break;
@@ -1196,22 +1193,16 @@ export async function mountNavigator(
       () => showAcctErr("acct_err_net"),
     );
   }
-  function ask(value: string, directChoice = false) {
+  function ask(value: string) {
     const question = value.trim();
     if (!question) return;
     enqueue(
       async () => {
-        const lastTurn = S.chatHistory[S.chatHistory.length - 1];
-        const clarification =
-          !directChoice && lastTurn?.content?.kind === "clarify"
-            ? lastTurn.content
-            : null;
         const input = {
           question,
           lang: S.lang,
           focus: S.chatFocus,
           here: S.here,
-          ...(clarification ? { clarification } : {}),
         };
         let answer;
         try {

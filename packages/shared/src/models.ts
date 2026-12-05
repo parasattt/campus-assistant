@@ -85,21 +85,6 @@ export const campusSchema = z.object({
 });
 export type Campus = z.infer<typeof campusSchema>;
 
-export const clarifyOptionSchema = z.object({
-  id: idSchema.optional(),
-  label: z.string().min(1).max(120),
-  detail: z.string().max(200).optional(),
-  query: z.string().trim().min(1).max(1000),
-});
-export type ClarifyOption = z.infer<typeof clarifyOptionSchema>;
-
-export const clarifyContentSchema = z.object({
-  kind: z.literal("clarify"),
-  prompt: z.string().min(1).max(300),
-  options: z.array(clarifyOptionSchema).min(2).max(9),
-});
-export type ClarifyContent = z.infer<typeof clarifyContentSchema>;
-
 export const contentSchema = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("places"),
@@ -118,7 +103,6 @@ export const contentSchema = z.discriminatedUnion("kind", [
     isBlock: z.boolean(),
     entranceNote: z.string(),
   }),
-  clarifyContentSchema,
 ]);
 export type AnswerContent = z.infer<typeof contentSchema>;
 export const askSchema = z.object({
@@ -126,7 +110,6 @@ export const askSchema = z.object({
   lang: languageSchema,
   focus: idSchema.nullable(),
   here: idSchema.nullable(),
-  clarification: clarifyContentSchema.nullable().optional(),
 });
 export type AskInput = z.infer<typeof askSchema>;
 export const answerSchema = z.object({

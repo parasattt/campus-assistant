@@ -564,10 +564,6 @@ components:
           anyOf:
             - type: "string"
             - type: "null"
-        clarification:
-          anyOf:
-            - "$ref": "#/components/schemas/ClarifyContent"
-            - type: "null"
     Answer:
       type: "object"
       required:
@@ -648,36 +644,6 @@ components:
               type: "boolean"
             entranceNote:
               type: "string"
-        - "$ref": "#/components/schemas/ClarifyContent"
-    ClarifyContent:
-      type: "object"
-      required:
-        - "kind"
-        - "prompt"
-        - "options"
-      properties:
-        kind:
-          const: "clarify"
-        prompt:
-          type: "string"
-        options:
-          type: "array"
-          minItems: 2
-          maxItems: 9
-          items:
-            type: "object"
-            required:
-              - "label"
-              - "query"
-            properties:
-              id:
-                type: "string"
-              label:
-                type: "string"
-              detail:
-                type: "string"
-              query:
-                type: "string"
     Session:
       type: "object"
       required:

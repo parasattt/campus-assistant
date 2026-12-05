@@ -13,11 +13,13 @@ import { openDatabase } from "./repositories/database";
 import { registerCampus } from "./routes/campus";
 import { registerAccounts } from "./routes/accounts";
 import { googleVerifier, type TokenVerifier } from "./services/auth";
+import { groqClient, type LlmClient } from "./services/llm";
 
 export async function buildApp(
   config: Config,
   verifier: TokenVerifier | null,
   webRoot: string | null,
+  llmOverride: LlmClient | null = null,
 ) {
   if (config.production && config.devAuth)
     throw new Error("DEV_AUTH must be false in production");
@@ -91,7 +93,12 @@ export async function buildApp(
         config,
         verifier ?? googleVerifier(logger),
       );
-      registerCampus(api, campus);
+      const llm =
+        llmOverride ??
+        (config.groqApiKey
+          ? groqClient({ apiKey: config.groqApiKey, model: config.groqModel })
+          : null);
+      registerCampus(api, campus, llm);
     },
     { prefix: "/api/v1" },
   );

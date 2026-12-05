@@ -13,6 +13,8 @@ const envSchema = z.object({
     .union([z.literal(""), z.string().endsWith(".apps.googleusercontent.com")])
     .optional(),
   DEV_AUTH: z.enum(["true", "false"]).optional(),
+  GROQ_API_KEY: z.string().optional(),
+  GROQ_MODEL: z.string().min(1).default("openai/gpt-oss-20b"),
 });
 export function parseEnv(values: NodeJS.ProcessEnv) {
   const env = envSchema.parse(values);
@@ -27,6 +29,8 @@ export function parseEnv(values: NodeJS.ProcessEnv) {
     authDomain: env.AUTH_DOMAIN ?? "sdu.edu.kz",
     googleClientId: env.GOOGLE_CLIENT_ID || null,
     devAuth: env.DEV_AUTH === "true",
+    groqApiKey: env.GROQ_API_KEY || null,
+    groqModel: env.GROQ_MODEL,
   };
 }
 export type Config = ReturnType<typeof parseEnv>;
