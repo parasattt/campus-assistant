@@ -540,4 +540,70 @@ describe("Sprint 6 browser scenarios", () => {
     expectCleanDomText(browser, "#sheet", "kk");
     expect(browser.errors).toEqual([]);
   });
+
+  it("places pins at exact room cells for Blocks D-G and exposes Block H left/right wings and Relax Room", async () => {
+    const test = await testBrowser();
+    const browser = await test.open({});
+    const d = browser.window.document;
+
+    // Clicking Block E reveals all 10 clickable 1F room cells; clicking E101 pins exact cell [288, 559]
+    click(browser, '#map [data-act="block"][data-b="E"]');
+    expect(d.querySelectorAll("#map .room-hit")).toHaveLength(10);
+    click(browser, '#map .room-hit[data-id="E101"]');
+    expect(d.querySelector("#sheet-t")?.textContent).toContain("E101");
+    expect(d.querySelector("#map .pulse")?.getAttribute("cx")).toBe("288");
+    expect(d.querySelector("#map .pulse")?.getAttribute("cy")).toBe("559");
+
+    // Clicking E106 pins opposite E105 at [192, 521]
+    click(browser, '#map .room-hit[data-id="E106"]');
+    expect(d.querySelector("#map .pulse")?.getAttribute("cx")).toBe("192");
+    expect(d.querySelector("#map .pulse")?.getAttribute("cy")).toBe("521");
+
+    // Block H left wing: 1F has 6 rooms (H101-103, H105-107), 2F has 8 rooms (H201-208)
+    click(browser, '#map [data-act="block"][data-b="H"]');
+    expect(d.querySelectorAll("#map .room-hit")).toHaveLength(6);
+    expect(d.querySelector("#sheet-b")?.textContent).toContain("H107");
+    expect(d.querySelector("#sheet-b")?.textContent).not.toContain("H104");
+    click(browser, '#floorseg [data-act="floor"][data-f="2"]');
+    expect(d.querySelectorAll("#map .room-hit")).toHaveLength(8);
+    expect(d.querySelector("#sheet-b")?.textContent).toContain("H208");
+
+    // Block H right wing: clicking right wing shows basement H01-H03, 1F H109-H111, 2F H209-H211, 3F Relax Room
+    click(browser, '#map [data-act="hwing"]');
+    const rightText = d.querySelector("#sheet-b")?.textContent ?? "";
+    for (const token of [
+      "Basement",
+      "H01",
+      "H02",
+      "H03",
+      "H109",
+      "H110",
+      "H111",
+      "H209",
+      "H210",
+      "H211",
+      "Relax Room",
+    ]) {
+      expect(rightText, token).toContain(token);
+    }
+
+    // No 0F floor button exists at top
+    expect(d.querySelector('#floorseg [data-f="0"]')).toBeNull();
+
+    // Selecting Relax Room opens it on 3F and lights up its POI pin
+    click(browser, '#sheet-b [data-act="open"][data-id="h-relax"]');
+    expect(d.querySelector("#sheet-t")?.textContent).toContain("Relax Room");
+    expect(
+      d
+        .querySelector('#floorseg [data-act="floor"][data-f="3"]')
+        ?.getAttribute("aria-pressed"),
+    ).toBe("true");
+    expect(
+      d
+        .querySelector('#map [data-act="poi"][data-id="h-relax"]')
+        ?.classList.contains("poi-dim"),
+    ).toBe(false);
+
+    expect(browser.errors).toEqual([]);
+  });
 });

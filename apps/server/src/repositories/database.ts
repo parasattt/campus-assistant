@@ -21,23 +21,24 @@ export function openDatabase(path: string): Database.Database {
         db.exec(readFileSync(new URL(file, directory), "utf8"));
         db.pragma("user_version = " + next);
       }
-      if (!db.prepare("SELECT id FROM campus_metadata").get()) {
-        const { places, ...metadata } = campusSchema.parse(
-          JSON.parse(
-            readFileSync(
-              fileURLToPath(new URL("data/campus.json", serverRoot)),
-              "utf8",
-            ),
+      const { places, ...metadata } = campusSchema.parse(
+        JSON.parse(
+          readFileSync(
+            fileURLToPath(new URL("data/campus.json", serverRoot)),
+            "utf8",
           ),
-        );
-        db.prepare("INSERT INTO campus_metadata VALUES (1,?)").run(
-          JSON.stringify(metadata),
-        );
-        const insert = db.prepare("INSERT INTO places VALUES (?,?,?)");
-        places.forEach((place, index) =>
-          insert.run(place.id, index, JSON.stringify(place)),
-        );
-      }
+        ),
+      );
+      db.prepare(
+        "INSERT INTO campus_metadata (id, data) VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET data = excluded.data",
+      ).run(JSON.stringify(metadata));
+      db.prepare("UPDATE places SET sort_order = -1 - sort_order").run();
+      const upsert = db.prepare(
+        "INSERT INTO places (id, sort_order, data) VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET sort_order = excluded.sort_order, data = excluded.data",
+      );
+      places.forEach((place, index) =>
+        upsert.run(place.id, index, JSON.stringify(place)),
+      );
     }).immediate();
     return db;
   } catch (error) {

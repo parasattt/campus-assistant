@@ -368,4 +368,55 @@ it("MAP-QT1 serves 2D map geometry, floors, blocks, barrels, and multi-floor pla
       ),
     ).toBe(true);
   }
+
+  const byId = Object.fromEntries(campus.places.map((p) => [p.id, p]));
+  for (const block of ["D", "E", "F", "G"] as const) {
+    for (const floor of [1, 2, 3]) {
+      const r01 = byId[`${block}${floor}01`];
+      const r05 = byId[`${block}${floor}05`];
+      const r06 = byId[`${block}${floor}06`];
+      const r10 = byId[`${block}${floor}10`];
+      expect(r01?.pos && r05?.pos && r06?.pos && r10?.pos).toBeTruthy();
+      expect(r01.pos![0]).toBeGreaterThan(r05.pos![0]);
+      expect(r05.pos![0]).toBe(r06.pos![0]);
+      expect(r01.pos![0]).toBe(r10.pos![0]);
+      expect(r06.pos![1]).toBeLessThan(r05.pos![1]);
+    }
+  }
+
+  expect(byId["H104"]).toBeUndefined();
+  expect(byId["H103"].pos![0]).toBe(byId["H105"].pos![0]);
+  expect(byId["H102"].pos![0]).toBe(byId["H106"].pos![0]);
+  expect(byId["H101"].pos![0]).toBe(byId["H107"].pos![0]);
+  for (const id of [
+    "H204",
+    "H205",
+    "H206",
+    "H207",
+    "H208",
+    "H304",
+    "H305",
+    "H306",
+    "H307",
+    "H308",
+    "H01",
+    "H02",
+    "H03",
+    "H109",
+    "H110",
+    "H111",
+    "H209",
+    "H210",
+    "H211",
+    "h-relax",
+  ]) {
+    expect(byId[id], id).toBeDefined();
+    expect(byId[id].pos, id).toBeDefined();
+  }
+  expect(byId["h-relax"]).toMatchObject({
+    b: "H",
+    f: 3,
+    hwing: 1,
+    type: "service",
+  });
 });

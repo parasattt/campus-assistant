@@ -53,17 +53,21 @@ export function createMap({
   };
   function shapes(b: Block) {
     switch (b) {
-      case "H":
-        return `<path class="bk" d="M300 22h-20v54h20z"/><path class="bk" d="M178 80 300 72v30L178 106z"/><path class="bk" d="M178 114h122v32H178z"/>
-   <path class="bk soft" d="M352 30h26l50 64-10 54h-58l-8-48z"/><g class="cell"><path d="M198 80v26M218 79v27M238 77v28M258 76v28M278 74v29M198 114v32M218 114v32M238 114v32M258 114v32M278 114v32"/></g>`;
+      case "H": {
+        const topDivs =
+          S.floor === 1
+            ? "M219 77v28M259 75v28"
+            : "M202 78v27M227 77v27M251 75v28M276 74v29";
+        return `<path class="bk" d="M300 22h-20v54h20z"/><path class="bk" d="M178 80 300 72v30L178 106z"/><path class="bk" d="M178 114h122v32H178z"/><g class="cell"><path d="${topDivs}M219 114v32M259 114v32"/></g>`;
+      }
       case "G":
-        return `<path class="bk" d="M180 228 300 214v26l-120 8z"/><path class="bk" d="M180 258h120v31H180z"/><g class="cell"><path d="M200 226v21M220 224v22M240 222v22M260 220v22M280 217v22M200 258v31M220 258v31M240 258v31M260 258v31M280 258v31"/></g>`;
+        return `<path class="bk" d="M180 228 300 214v26l-120 8z"/><path class="bk" d="M180 258h120v31H180z"/><g class="cell"><path d="M204 225v21M228 222v22M252 220v23M276 217v24M204 258v31M228 258v31M252 258v31M276 258v31"/></g>`;
       case "F":
-        return `<path class="bk" d="M180 370 300 355v26l-120 8z"/><path class="bk" d="M180 400h120v31H180z"/><g class="cell"><path d="M200 368v21M220 365v22M240 363v22M260 360v22M280 358v22M200 400v31M220 400v31M240 400v31M260 400v31M280 400v31"/></g>`;
+        return `<path class="bk" d="M180 370 300 355v26l-120 8z"/><path class="bk" d="M180 400h120v31H180z"/><g class="cell"><path d="M204 367v21M228 364v22M252 361v23M276 358v24M204 400v31M228 400v31M252 400v31M276 400v31"/></g>`;
       case "E":
-        return `<path class="bk" d="M180 512 300 497v26l-120 8z"/><path class="bk" d="M180 543h120v31H180z"/><g class="cell"><path d="M200 510v21M220 507v22M240 505v22M260 502v22M280 500v22M200 543v31M220 543v31M240 543v31M260 543v31M280 543v31"/></g>`;
+        return `<path class="bk" d="M180 512 300 497v26l-120 8z"/><path class="bk" d="M180 543h120v31H180z"/><g class="cell"><path d="M204 509v21M228 506v22M252 503v23M276 500v24M204 543v31M228 543v31M252 543v31M276 543v31"/></g>`;
       case "D":
-        return `<path class="bk" d="M180 655 300 640v26l-120 8z"/><path class="bk" d="M180 686h120v31H180z"/><g class="cell"><path d="M200 653v21M220 650v22M240 648v22M260 645v22M280 643v22M200 686v31M220 686v31M240 686v31M260 686v31M280 686v31"/></g>`;
+        return `<path class="bk" d="M180 655 300 640v26l-120 8z"/><path class="bk" d="M180 686h120v31H180z"/><g class="cell"><path d="M204 652v21M228 649v22M252 646v23M276 643v24M204 686v31M228 686v31M252 686v31M276 686v31"/></g>`;
       case "C":
         return `<path class="bk soft" d="M292 748h88l44 64-40 46-92-28z"/><path class="bk" d="M384 770l14-8 30 40-14 10z"/>`;
       case "A":
@@ -105,6 +109,33 @@ export function createMap({
         .filter(Boolean)
         .join(" ");
       s += `<g class="${cls}" data-act="block" data-b="${b}" style="--c:${col(b)};--map-index:${ORDER.indexOf(b)}" tabindex="0" role="button" aria-label="${esc(blockName(b))}">${shapes(b)}</g>`;
+    }
+    // Block H right-hand wing (basement H01-H03, 1F H109-H111, 2F H209-H211, 3F Relax Room)
+    const hwingSelected = sel?.hwing === 1 || (selB === "H" && !sel);
+    const hwingLabel =
+      S.floor === 1
+        ? '<text class="hwing-lbl" x="386" y="96"><tspan x="386" dy="-5">H01–03</tspan><tspan x="386" dy="11">H109–111</tspan></text>'
+        : S.floor === 2
+          ? '<text class="hwing-lbl" x="386" y="98">H209–211</text>'
+          : "";
+    s += `<g class="blk hwing${hwingSelected ? " sel" : ""}" data-act="hwing" style="--c:${col("H")}" tabindex="0" role="button" aria-label="${esc(t("hwing_title"))}"><path class="bk soft" d="M352 30h26l50 64-10 54h-58l-8-48z"/>${hwingLabel}</g>`;
+    // clickable classroom cells inside the selected block (D-H) for the active floor
+    if (selB && ["D", "E", "F", "G", "H"].includes(selB)) {
+      const floorRooms = LOC.filter(
+        (l) =>
+          l.b === selB &&
+          l.f === S.floor &&
+          l.type === "classroom" &&
+          !l.hwing &&
+          l.pos,
+      );
+      for (const l of floorRooms) {
+        const [rx, ry] = l.pos!;
+        const wide = selB === "H" && (ry > 110 || S.floor === 1);
+        const w = wide ? 36 : 21;
+        const h = ry > 110 && selB === "H" ? 26 : 22;
+        s += `<g class="room-hit${sel?.id === l.id ? " active" : ""}" data-act="open" data-id="${l.id}" role="button" tabindex="0" aria-label="${esc(nameOf(l))}"><rect x="${rx - w / 2}" y="${ry - h / 2}" width="${w}" height="${h}" rx="3"/><text x="${rx}" y="${ry}">${esc((l.code ?? "").slice(1))}</text></g>`;
+      }
     }
     // barrels with floor-aware lecture hall labels (A1/A2 through D1/D2)
     const bl: Record<string, string> = { 1: "A", 2: "B", 3: "C", 4: "D" };
@@ -149,9 +180,10 @@ export function createMap({
     ].forEach(([x, y]) => {
       s += `<text class="wc" x="${x}" y="${y}">WC</text>`;
     });
-    // POIs with verified map positions
+    // POIs with verified map positions (floor-aware)
     for (const l of LOC) {
-      if (!l.pos || l.type === "lecture_hall") continue;
+      if (!l.pos || l.type === "lecture_hall" || l.type === "classroom")
+        continue;
       const [x, y] = l.pos;
       const c =
         l.cat === "health"
@@ -162,8 +194,11 @@ export function createMap({
               ? "var(--bA)"
               : l.type === "sport"
                 ? "var(--barrel)"
-                : "var(--bC)";
-      s += `<g class="poi" data-act="poi" data-id="${l.id}" role="button" tabindex="0" aria-label="${esc(nameOf(l))}" transform="translate(${x} ${y})"><circle r="10" fill="${c}"/><use href="#i-${l.icon}" x="-6.5" y="-6.5" width="13" height="13" style="color:#fff"/></g>`;
+                : l.icon === "heart"
+                  ? "var(--accent)"
+                  : "var(--bC)";
+      const poiCls = l.f === S.floor ? "poi" : "poi poi-dim";
+      s += `<g class="${poiCls}" data-act="poi" data-id="${l.id}" role="button" tabindex="0" aria-label="${esc(nameOf(l))}" transform="translate(${x} ${y})"><circle r="10" fill="${c}"/><use href="#i-${l.icon}" x="-6.5" y="-6.5" width="13" height="13" style="color:#fff"/></g>`;
     }
     // route
     if (S.routeRes && !S.routeRes.same && S.showRoute) {
