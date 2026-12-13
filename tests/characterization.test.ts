@@ -39,13 +39,17 @@ for (const [name, boot] of versions) {
       const { window, errors } = await boot();
       try {
         const d = window.document;
+        const q = d.querySelector<HTMLInputElement>("#q")!;
+        q.value = "F201";
+        q.dispatchEvent(new window.Event("input"));
         d.querySelector<HTMLButtonElement>(
-          '#nextcard [data-act="route"]',
+          '#results [data-act="route"][data-id="F201"]',
         )!.click();
         expect(d.querySelector("#rout .steps")?.textContent).toContain("F201");
         expect(d.querySelector('#rout [data-act="speech-play"]')).toBeTruthy();
         expect(d.querySelector("#map .route-line")).toBeTruthy();
         d.querySelector<HTMLButtonElement>('[data-act="route-back"]')!.click();
+        d.querySelector<HTMLButtonElement>("#qclear")!.click();
         d.querySelector<HTMLButtonElement>(
           '#cached-routes [data-act="cached-route"]',
         )!.click();

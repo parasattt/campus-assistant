@@ -25,7 +25,6 @@ export function createPlaces({
   norm,
   search,
   showOnMap,
-  campus,
   blockBodyHTML,
 }: PlaceContext & {
   CATS: readonly BrowserState["cat"][];
@@ -63,18 +62,6 @@ export function createPlaces({
       ([k, i, target]) =>
         `<button class="chip" data-act="quick" data-target="${target}">${ico(i)}${esc(t("chip_" + k))}</button>`,
     ).join("");
-  }
-  function renderNext() {
-    const lesson = campus.schedule[0],
-      l = BYID[lesson.placeId];
-    $("#nextcard").innerHTML =
-      `<span class="tile" style="--c:${col("F")}">${esc(lesson.placeId)}</span>
- <div class="next-main"><span class="tag">${esc(lesson.demo ? t("demo") : "")}</span><small>${esc(t("next_title"))} · ${esc(lesson.time[S.lang])}</small><b>${esc(lesson.subject[S.lang])}</b><small>${esc(whereOf(l))}</small></div>
- <button class="btn primary sm" data-act="route" data-id="${esc(lesson.placeId)}">${ico("route")}<span class="sr">${esc(t("route_here"))}</span></button>`;
-    $("#nextcard .btn").setAttribute(
-      "aria-label",
-      t("route_here") + ": " + lesson.placeId,
-    );
   }
   function stationSub(b: Block) {
     return FAC[b]?.[S.lang] ?? t("st_sub_" + b);
@@ -367,7 +354,6 @@ export function createPlaces({
   return {
     applyI18n,
     renderQuick,
-    renderNext,
     stationSub,
     renderSpine,
     favoriteButton,

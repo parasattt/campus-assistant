@@ -171,7 +171,6 @@ export async function mountNavigator(
   const {
     applyI18n,
     renderQuick,
-    renderNext,
     stationSub,
     renderSpine,
     favoriteButton,
@@ -247,7 +246,6 @@ export async function mountNavigator(
   function renderAll() {
     applyI18n();
     renderQuick();
-    renderNext();
     renderOfflineStatus();
     renderCachedRoutes();
     renderSpine();
