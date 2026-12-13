@@ -1161,9 +1161,12 @@ export async function mountNavigator(
     const button = $("#google-button");
     const clientId = session?.googleClientId;
     $("#dev-auth").hidden = !session?.devAuth || !!S.user;
+    $("#exam-auth").hidden = !session?.examAuth || !!S.user;
     if (S.user || !clientId) {
       button.textContent =
-        S.user || session?.devAuth ? "" : t("acct_google_unavailable");
+        S.user || session?.devAuth || session?.examAuth
+          ? ""
+          : t("acct_google_unavailable");
       googleKey = null;
       return;
     }
@@ -1234,6 +1237,29 @@ export async function mountNavigator(
     enqueue(
       async () => {
         await applySession(await api.devSignIn(email));
+        signalAccountChange();
+        $("#acct-who").focus();
+      },
+      () => showAcctErr("acct_err_net"),
+    );
+  });
+  $("#exam-auth").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const email = $<HTMLInputElement>("#exam-email").value.trim();
+    const password = $<HTMLInputElement>("#exam-password").value;
+    enqueue(
+      async () => {
+        showAcctErr(null);
+        try {
+          await applySession(await api.examSignIn(email, password));
+        } catch (error) {
+          if (error instanceof RequestError && error.status === 401) {
+            showAcctErr("acct_err_exam");
+            return;
+          }
+          throw error;
+        }
+        $<HTMLInputElement>("#exam-password").value = "";
         signalAccountChange();
         $("#acct-who").focus();
       },

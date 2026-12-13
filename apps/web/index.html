@@ -169,6 +169,12 @@
           <input id="dev-email" type="email" aria-label="Email" data-ta="acct_email" required>
           <button class="btn" id="dev-signin" type="submit" data-t="acct_dev"></button>
         </form>
+        <form id="exam-auth" class="acct-form" hidden>
+          <b data-t="acct_exam_title"></b>
+          <input id="exam-email" type="email" aria-label="Email" data-ta="acct_exam_email" autocomplete="username" required>
+          <input id="exam-password" type="password" aria-label="Password" data-ta="acct_password" autocomplete="current-password" required>
+          <button class="btn" id="exam-signin" type="submit" data-t="acct_exam"></button>
+        </form>
       </div>
       <p class="note warn" id="acct-err" role="alert" hidden></p>
       <div class="acct-card" id="acct-in" hidden>

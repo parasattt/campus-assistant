@@ -77,6 +77,8 @@ export function createApi() {
     google: (credential: string) =>
       session("/auth/google", "POST", { credential }),
     devSignIn: (email: string) => session("/auth/dev", "POST", { email }),
+    examSignIn: (email: string, password: string) =>
+      session("/auth/exam", "POST", { email, password }),
     logout: () => session("/auth/logout", "POST", null),
     campus: async () =>
       campusSchema.parse(await (await request("/campus", "GET", null)).json()),

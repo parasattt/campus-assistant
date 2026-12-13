@@ -26,6 +26,10 @@ A university Google Workspace administrator may block third-party apps. If the a
 
 For a local account test without Google configuration, set `DEV_AUTH=true`. The Account view will show a development sign-in form. Production refuses to start with this setting. Browser sessions and account data are stored server-side. Existing guest favorites, turns and ratings remain on the device. Legacy demo accounts used email-scoped browser keys and are separate from verified Google identities.
 
+## Test account for evaluators (optional)
+
+Set `EXAM_EMAIL` and `EXAM_PASSWORD` in the server environment to add one fixed email-and-password account next to Google sign-in. It is meant for exam evaluators. Both values must be set together, the password needs at least 16 characters. Keep both values in the server environment and out of version control. When either value is empty, the sign-in route does not exist and the form is hidden. Remove both values after the exam. The account is separate from every Google account and keeps its own favorites and chat history.
+
 ## Optional language-model help (Groq)
 
 Set `GROQ_API_KEY` in the server's `.env` and restart the server to enable intent classification for questions the rules cannot understand. The campus rule engine still writes every answer. See [Groq setup, limits, and privacy](docs/GROQ.md).

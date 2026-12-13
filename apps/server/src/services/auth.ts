@@ -108,3 +108,10 @@ export function validCsrf(
     timingSafeEqual(Buffer.from(cookie), Buffer.from(header))
   );
 }
+
+// Compares two secrets in constant time, whatever their lengths.
+export const sameSecret = (a: string, b: string): boolean =>
+  timingSafeEqual(
+    createHash("sha256").update(a).digest(),
+    createHash("sha256").update(b).digest(),
+  );
