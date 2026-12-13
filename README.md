@@ -41,4 +41,3 @@ Set `GROQ_API_KEY` in the server's `.env` and restart the server to enable inten
 3. Open `http://localhost:3000`. If you use another hostname, serve it over HTTPS so the browser can set the production Secure cookies, and authorize that exact origin in Google Cloud.
 4. Run `docker compose down` to stop the app. The named `navigator-data` volume holds SQLite.
 
-Kazakh strings were machine-written and need a native speaker's review. Browser speech depends on installed local voices.
