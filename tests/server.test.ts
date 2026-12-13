@@ -17,7 +17,7 @@ afterEach(async () => {
   await Promise.all(closers.splice(0).map((close) => close()));
 });
 
-async function http() {
+async function http(appConfig = config) {
   const verify = vi.fn(async (token: string, audience: string) => {
     const emails: Record<string, string> = {
       sub: "student@learn.sdu.edu.kz",
@@ -25,6 +25,7 @@ async function http() {
       lookalike: "test@evilsdu.edu.kz",
       suffix: "test@sdu.edu.kz.evil.com",
       b: "b@sdu.edu.kz",
+      user: "user@sdu.edu.kz",
     };
     return {
       sub: token,
@@ -34,7 +35,7 @@ async function http() {
       hd: token === "hd" ? "sdu.edu.kz.evil.com" : undefined,
     };
   });
-  const app = await buildApp(config, verify, null);
+  const app = await buildApp(appConfig, verify, null);
   await app.ready();
   closers.push(() => app.close());
   return {
@@ -448,5 +449,188 @@ it("MAP-QT1 serves 2D map geometry, floors, blocks, barrels, and multi-floor pla
     f: 1,
     type: "entrance",
     pos: [316, -112],
+  });
+});
+
+describe("exam test account", () => {
+  const examEnv = {
+    NODE_ENV: "test",
+    GOOGLE_CLIENT_ID: clientId,
+    DATABASE_PATH: ":memory:",
+    EXAM_EMAIL: "Commission.Test@sdu-navigator.example",
+    EXAM_PASSWORD: "correct-horse-battery",
+  } as const;
+  const examConfig = parseEnv(examEnv);
+
+  async function examLogin(
+    agent: Agent,
+    body: { email: string; password: string },
+  ) {
+    const me = await agent.get("/api/v1/me").expect(200);
+    return agent
+      .post("/api/v1/auth/exam")
+      .set("x-csrf-token", me.body.csrf)
+      .send(body);
+  }
+
+  it("does not exist unless both settings are present", async () => {
+    const { agent } = await http();
+    const a = agent();
+    const me = await a.get("/api/v1/me").expect(200);
+    expect(me.body.examAuth).toBe(false);
+    await a
+      .post("/api/v1/auth/exam")
+      .set("x-csrf-token", me.body.csrf)
+      .send({ email: "x@example.com", password: "whatever-password-1" })
+      .expect(404);
+  });
+
+  it("signs in only the one fixed account and keeps its data separate", async () => {
+    const { agent } = await http(examConfig);
+    const a = agent();
+    const me = await a.get("/api/v1/me").expect(200);
+    expect(me.body.examAuth).toBe(true);
+    const wrongPassword = await examLogin(a, {
+      email: "commission.test@sdu-navigator.example",
+      password: "wrong-password-value",
+    });
+    expect(wrongPassword.status).toBe(401);
+    expect(
+      (
+        await examLogin(a, {
+          email: "a@sdu.edu.kz",
+          password: "correct-horse-battery",
+        })
+      ).status,
+    ).toBe(401);
+    expect((await examLogin(a, { email: "", password: "" })).status).toBe(401);
+    await a.get("/api/v1/me/favorites").expect(401);
+
+    const ok = await examLogin(a, {
+      email: "  Commission.Test@SDU-Navigator.example ",
+      password: "correct-horse-battery",
+    });
+    expect(ok.status).toBe(200);
+    expect(ok.body.user.email).toBe("commission.test@sdu-navigator.example");
+    expect(String(ok.headers["set-cookie"])).toMatch(/HttpOnly.*SameSite=Lax/);
+    await a
+      .put("/api/v1/me/favorites")
+      .set("x-csrf-token", ok.body.csrf)
+      .send(["D218"])
+      .expect(200);
+
+    const student = agent();
+    const studentLogin = await signIn(student, "a");
+    expect(studentLogin.status).toBe(200);
+    expect(
+      (await student.get("/api/v1/me/favorites").expect(200)).body,
+    ).toEqual([]);
+  });
+
+  it("keeps the exam account separate from a Google account with the same email", async () => {
+    const { agent } = await http(
+      parseEnv({
+        ...examEnv,
+        EXAM_EMAIL: "user@sdu.edu.kz",
+        EXAM_PASSWORD: "correct-horse-battery",
+      }),
+    );
+    const judge = agent();
+    const ok = await examLogin(judge, {
+      email: "user@sdu.edu.kz",
+      password: "correct-horse-battery",
+    });
+    expect(ok.status).toBe(200);
+    await judge
+      .put("/api/v1/me/favorites")
+      .set("x-csrf-token", ok.body.csrf)
+      .send(["D218"])
+      .expect(200);
+
+    const student = agent();
+    const google = await signIn(student, "user");
+    expect(google.status).toBe(200);
+    expect(google.body.user.email).toBe("user@sdu.edu.kz");
+    expect(
+      (await student.get("/api/v1/me/favorites").expect(200)).body,
+    ).toEqual([]);
+    expect((await judge.get("/api/v1/me/favorites").expect(200)).body).toEqual([
+      "D218",
+    ]);
+  });
+
+  it("requires the CSRF token", async () => {
+    const { agent } = await http(examConfig);
+    await agent()
+      .post("/api/v1/auth/exam")
+      .send({
+        email: "commission.test@sdu-navigator.example",
+        password: "correct-horse-battery",
+      })
+      .expect(403);
+  });
+
+  it("rate-limits repeated attempts", async () => {
+    const { agent } = await http(examConfig);
+    const a = agent();
+    for (let attempt = 0; attempt < 8; attempt++)
+      expect(
+        (
+          await examLogin(a, {
+            email: "commission.test@sdu-navigator.example",
+            password: "wrong-password-value",
+          })
+        ).status,
+      ).toBe(401);
+    expect(
+      (
+        await examLogin(a, {
+          email: "commission.test@sdu-navigator.example",
+          password: "correct-horse-battery",
+        })
+      ).status,
+    ).toBe(429);
+  });
+
+  it("validates its settings", () => {
+    const base = { NODE_ENV: "production" as const };
+    expect(parseEnv(base).examLogin).toBeNull();
+    expect(
+      parseEnv({ ...base, EXAM_EMAIL: "", EXAM_PASSWORD: "" }).examLogin,
+    ).toBeNull();
+    expect(
+      parseEnv({ ...base, ...examEnv, NODE_ENV: "production" }).examLogin,
+    ).toEqual({
+      email: "commission.test@sdu-navigator.example",
+      password: "correct-horse-battery",
+    });
+    expect(() => parseEnv({ ...base, EXAM_EMAIL: "t@example.com" })).toThrow(
+      /together/,
+    );
+    expect(() =>
+      parseEnv({ ...base, EXAM_PASSWORD: "a-long-enough-password" }),
+    ).toThrow(/together/);
+    expect(() =>
+      parseEnv({
+        ...base,
+        EXAM_EMAIL: "t@example.com",
+        EXAM_PASSWORD: "short",
+      }),
+    ).toThrow(/16 characters/);
+    expect(
+      parseEnv({
+        ...base,
+        EXAM_EMAIL: "User@SDU.edu.kz",
+        EXAM_PASSWORD: "a-long-enough-password",
+      }).examLogin?.email,
+    ).toBe("user@sdu.edu.kz");
+    expect(() =>
+      parseEnv({
+        ...base,
+        DEV_AUTH: "true",
+        ...examEnv,
+        NODE_ENV: "production",
+      }),
+    ).toThrow(/DEV_AUTH/);
   });
 });

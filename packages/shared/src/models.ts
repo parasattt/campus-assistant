@@ -169,6 +169,7 @@ export const sessionSchema = z.object({
   csrf: z.string().min(32),
   googleClientId: z.string().nullable(),
   devAuth: z.boolean(),
+  examAuth: z.boolean().default(false),
 });
 export type Session = z.infer<typeof sessionSchema>;
 

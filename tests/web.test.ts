@@ -10,9 +10,14 @@ afterEach(async () => {
   for (const callback of cleanup.splice(0).reverse()) await callback();
 });
 
-async function testBrowser() {
+async function testBrowser(extraEnv: Record<string, string> = {}) {
   const app = await buildApp(
-    parseEnv({ DEV_AUTH: "true", NODE_ENV: "test", DATABASE_PATH: ":memory:" }),
+    parseEnv({
+      DEV_AUTH: "true",
+      NODE_ENV: "test",
+      DATABASE_PATH: ":memory:",
+      ...extraEnv,
+    }),
     async () => undefined,
     null,
   );
@@ -288,6 +293,41 @@ describe("Sprint 6 browser scenarios", () => {
       expect(browser.errors).toEqual([]);
     },
   );
+
+  it("signs in with the exam account and explains a wrong password", async () => {
+    const email = "commission.test@sdu-navigator.example";
+    const test = await testBrowser({
+      EXAM_EMAIL: email,
+      EXAM_PASSWORD: "correct-horse-battery",
+    });
+    const browser = await test.open({});
+    const d = browser.window.document;
+    click(browser, "#acctbtn");
+    expect(visible(browser, "#exam-auth")).toBe(true);
+
+    d.querySelector<HTMLInputElement>("#exam-password")!.value = "wrong";
+    submit(browser, "#exam-auth", "#exam-email", email);
+    await until(() => visible(browser, "#acct-err"));
+    expect(d.querySelector("#acct-err")?.textContent).toContain(
+      translate("en", "acct_err_exam"),
+    );
+    expect(visible(browser, "#acct-in")).toBe(false);
+
+    d.querySelector<HTMLInputElement>("#exam-password")!.value =
+      "correct-horse-battery";
+    submit(browser, "#exam-auth", "#exam-email", email);
+    await until(() => visible(browser, "#acct-in"));
+    expect(visible(browser, "#exam-auth")).toBe(false);
+    expect(d.querySelector("#acct-who")?.textContent).toContain(email);
+    expect(browser.errors).toEqual([]);
+  });
+
+  it("hides the exam form when the exam account is not configured", async () => {
+    const test = await testBrowser();
+    const browser = await test.open({});
+    click(browser, "#acctbtn");
+    expect(visible(browser, "#exam-auth")).toBe(false);
+  });
 
   it("renders clean DOM text across all pages and the navigation menu in each language", async () => {
     const test = await testBrowser();

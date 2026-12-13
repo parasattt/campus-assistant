@@ -13,6 +13,7 @@ import { ApiError } from "../errors";
 import {
   digest,
   randomToken,
+  sameSecret,
   validCsrf,
   validToken,
   verifyStudent,
@@ -67,6 +68,7 @@ export function registerAccounts(
       csrf,
       googleClientId: config.googleClientId,
       devAuth: config.devAuth,
+      examAuth: config.examLogin !== null,
     };
   }
   function signIn(
@@ -145,6 +147,33 @@ export function registerAccounts(
         );
       }
       return signIn(request, reply, { subject: "dev:" + lower, email: lower });
+    });
+  const exam = config.examLogin;
+  // One fixed account for evaluators. The route does not exist unless
+  // EXAM_EMAIL and EXAM_PASSWORD are both set.
+  if (exam)
+    app.post("/auth/exam", authRate, (request, reply) => {
+      const body = z
+        .object({ email: z.string().max(254), password: z.string().max(256) })
+        .safeParse(request.body);
+      const emailOk = sameSecret(
+        body.success ? body.data.email.trim().toLowerCase() : "",
+        exam.email,
+      );
+      const passwordOk = sameSecret(
+        body.success ? body.data.password : "",
+        exam.password,
+      );
+      if (!body.success || !emailOk || !passwordOk)
+        throw new ApiError(
+          401,
+          "EXAM_LOGIN_INVALID",
+          "Wrong email or password",
+        );
+      return signIn(request, reply, {
+        subject: "exam:" + exam.email,
+        email: exam.email,
+      });
     });
   app.post("/auth/logout", authRate, (request, reply) => {
     repo.endSession(sessionDigest(request));
